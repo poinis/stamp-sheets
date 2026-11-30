@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตรวจสอบแสตมป์ของคุณ — City Fun Run 2026</title>
+<style>
+  :root{--red:#E01B22;--navy:#1B2A6B;--ink:#141824;--muted:#6b7280;--line:#e5e7eb;--bg:#f6f7fb;
+        --ok:#0f7b45;--okbg:#e8f7ef;--warn:#b45309;--warnbg:#fff7ed;--err:#b91c1c;--errbg:#fdecec}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Kanit','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+       min-height:100vh;padding:0 16px 40px;font-size:15px}
+  .wrap{max-width:520px;margin:0 auto}
+  .langbar{display:flex;justify-content:flex-end;padding-top:14px}
+  .lang{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}
+  .lang button{border:0;background:transparent;padding:7px 15px;font-size:12.5px;font-weight:700;
+       cursor:pointer;font-family:inherit;color:var(--muted)}
+  .lang button.on{background:var(--navy);color:#fff}
+  header{text-align:center;padding:16px 0 4px}
+  .brand{font-size:12px;letter-spacing:.22em;color:var(--red);font-weight:800}
+  h1{font-size:25px;font-weight:800;margin-top:6px;color:var(--navy);line-height:1.3}
+  h1 b{color:var(--red)}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:9px;line-height:1.65}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  input[type=text]{width:100%;padding:14px 16px;font-size:17px;border-radius:12px;border:1.5px solid var(--line);
+        outline:none;font-family:inherit;letter-spacing:.06em}
+  input:focus{border-color:var(--navy)}
+  .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--navy);color:#fff;
+       font-weight:700;font-size:15.5px;cursor:pointer;font-family:inherit;margin-top:12px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.gh{background:#eef0f5;color:var(--ink)}
+  .btn.ok{background:var(--ok)}
+  .msg{font-size:13.5px;margin-top:12px;padding:11px 13px;border-radius:10px;line-height:1.6;display:none}
+  .msg.on{display:block}
+  .msg.err{background:var(--errbg);color:var(--err)}
+  .msg.warn{background:var(--warnbg);color:var(--warn)}
+  .msg.ok{background:var(--okbg);color:var(--ok)}
+  .hide{display:none!important}
+  .who{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .who .sn{font-weight:800;color:var(--red);font-size:18px}
+  .who .nm{font-weight:700}
+  .who .mt{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .shot{width:100%;border-radius:12px;display:block;border:1px solid var(--line);background:#fafafa}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:12px}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .cmp figure{margin:0}
+  .cmp figcaption{font-size:11.5px;color:var(--muted);text-align:center;margin-bottom:5px;font-weight:700}
+  footer{text-align:center;color:#9aa0ac;font-size:11.5px;margin-top:26px;line-height:1.8}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;color:var(--muted);
+        font-size:13.5px;cursor:pointer;margin-top:6px}
+  .drop:hover{border-color:var(--navy);color:var(--ink)}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid #fff6;border-top-color:#fff;
+        border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:7px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="langbar">
+    <div class="lang">
+      <button data-lang="th">ไทย</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">CITY FUN RUN</div>
+    <h1>FUN RUN <b>2026</b><br><span data-t="title"></span></h1>
+    <div class="sub" data-t="subtitle"></div>
+  </header>
+
+  <!-- ขั้นที่ 1 -->
+  <div class="card" id="stepVerify">
+    <label for="nid" data-t="idLabel"></label>
+    <input id="nid" type="text" inputmode="numeric" placeholder="X XXXX XXXXX XX X" autocomplete="off">
+    <div class="note" style="margin-top:7px" data-t="idHint"></div>
+    <div id="lastNameWrap" class="hide" style="margin-top:14px">
+      <label for="lname" data-t="lnameLabel"></label>
+      <input id="lname" type="text" autocomplete="off">
+    </div>
+    <button class="btn" id="btnVerify" data-t="btnCheck"></button>
+    <div class="msg err" id="vErr"></div>
+  </div>
+
+  <!-- ขั้นที่ 2 -->
+  <div class="card hide" id="stepView">
+    <div class="who">
+      <span class="sn" id="rSerial">—</span>
+      <span><span class="nm" id="rName">—</span><div class="mt" id="rMeta">—</div></span>
+    </div>
+    <img class="shot" id="rSheet" alt="stamp">
+    <div class="msg warn on hide" id="hintPortrait" data-t="portraitHint"></div>
+    <button class="btn" id="btnChange" data-t="btnChange"></button>
+    <button class="btn gh" id="btnSave" data-t="btnSave"></button>
+    <div class="msg ok on hide" id="doneMsg" data-t="usedUp"></div>
+    <div class="note" data-t="previewNote"></div>
+  </div>
+
+  <!-- ขั้นที่ 3 -->
+  <div class="card hide" id="stepUpload">
+    <div style="font-weight:700;margin-bottom:4px" data-t="pickTitle"></div>
+    <div class="note" style="margin-top:0" data-t="pickHint"></div>
+    <div class="drop" id="drop" data-t="dropText"></div>
+    <input id="file" type="file" accept="image/*" class="hide">
+    <div class="msg err" id="uErr"></div>
+
+    <div id="previewWrap" class="hide">
+      <div class="cmp">
+        <figure><figcaption data-t="capOld"></figcaption><img class="shot" id="oldShot"></figure>
+        <figure><figcaption data-t="capNew"></figcaption><img class="shot" id="newShot"></figure>
+      </div>
+      <div class="msg warn on" style="margin-top:12px" data-t="confirmWarn"></div>
+      <button class="btn ok" id="btnCommit" data-t="btnConfirm"></button>
+      <button class="btn gh" id="btnPickAgain" data-t="btnPickAgain"></button>
+    </div>
+    <button class="btn gh" id="btnCancel" data-t="btnCancel"></button>
+  </div>
+
+  <footer data-t="footer"></footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------------- 2 ภาษา ---------------- */
+const I18N = {
+  th: {
+    htmlLang:'th',
+    title:'ตรวจสอบแสตมป์ของคุณ',
+    subtitle:'กรอกเลขบัตรประชาชนเพื่อดูแสตมป์ของคุณ<br>และเปลี่ยนรูปได้ <b>1 ครั้ง</b> ถ้ายังไม่พอใจ',
+    idLabel:'เลขบัตรประชาชน 13 หลัก <span style="color:var(--red)">(สำหรับคนไทย)</span>',
+    idHint:'ชาวต่างชาติ: กรอกเลขพาสปอร์ตที่ใช้สมัคร',
+    idPlaceholder:'X XXXX XXXXX XX X',
+    lnameLabel:'นามสกุล (เพื่อยืนยันตัวตน)',
+    lnamePlaceholder:'นามสกุลตามที่สมัคร',
+    btnCheck:'ตรวจสอบ',
+    checking:'กำลังตรวจสอบ…',
+    portraitHint:'รูปของคุณเป็น<b>แนวตั้ง</b> ระบบจึงใส่พื้นหลังเบลอสองข้างให้ — ถ้าอยากให้เต็มกรอบสวยกว่านี้ แนะนำเปลี่ยนเป็น<b>รูปแนวนอน</b>',
+    btnChange:'📷 เปลี่ยนรูป (ได้ 1 ครั้ง)',
+    btnSave:'⬇️ บันทึกรูปตัวอย่าง',
+    usedUp:'✅ เปลี่ยนรูปเรียบร้อยแล้ว — คุณใช้สิทธิ์เปลี่ยนรูปครบแล้ว',
+    previewNote:'รูปนี้เป็นตัวอย่างก่อนพิมพ์ ไฟล์พิมพ์จริงจะคมชัดกว่านี้มาก',
+    pickTitle:'เลือกรูปใหม่',
+    pickHint:'แนะนำ <b>รูปแนวนอน</b> เห็นหน้าชัด ไม่ใส่แว่นกันแดด · ไฟล์ JPG/PNG ไม่เกิน 25MB',
+    dropText:'📷 แตะเพื่อเลือกรูป หรือถ่ายใหม่',
+    making:'กำลังสร้างตัวอย่าง…',
+    capOld:'รูปเดิม',
+    capNew:'รูปใหม่ (ตัวอย่าง)',
+    confirmWarn:'⚠️ กด "ยืนยัน" แล้ว<b>เปลี่ยนอีกไม่ได้</b> — กรุณาตรวจให้แน่ใจก่อน',
+    btnConfirm:'✅ ยืนยันใช้รูปนี้',
+    btnPickAgain:'เลือกรูปอื่น',
+    btnCancel:'ยกเลิก',
+    saving:'กำลังบันทึก…',
+    confirmAsk:'ยืนยันใช้รูปนี้? เปลี่ยนได้ครั้งเดียวเท่านั้น',
+    footer:'City Fun Run 2026<br>ข้อมูลของคุณถูกเก็บเป็นความลับ ใช้เพื่อผลิตแสตมป์เท่านั้น',
+    needLastName:'พบผู้สมัครมากกว่า 1 คนที่ใช้เลขนี้ กรุณากรอกนามสกุลเพิ่ม',
+    stillPortrait:'รูปที่เลือกยังเป็นแนวตั้ง จะมีพื้นหลังเบลอสองข้าง — ถ้าต้องการเต็มกรอบให้เลือกรูปแนวนอน',
+    netErr:'เชื่อมต่อไม่ได้ กรุณาลองใหม่',
+    idTooShort:'กรุณากรอกเลขบัตรให้ครบ',
+    err:{ rate_limited:'ลองผิดหลายครั้งเกินไป กรุณารอสัก 10 นาทีแล้วลองใหม่',
+      id_short:'กรุณากรอกเลขบัตรประชาชน 13 หลัก (ชาวต่างชาติใช้เลขพาสปอร์ต)',
+      not_found:'ไม่พบข้อมูลผู้สมัครจากเลขนี้ กรุณาตรวจสอบอีกครั้ง',
+      lastname_bad:'นามสกุลไม่ตรงกับข้อมูลผู้สมัคร',
+      expired:'หมดเวลา กรุณายืนยันเลขบัตรใหม่',
+      used:'เปลี่ยนรูปได้ครั้งเดียวเท่านั้น และคุณใช้สิทธิ์ไปแล้ว',
+      too_big:'ไฟล์ใหญ่เกิน 25MB', too_small:'ไฟล์เล็กผิดปกติ',
+      bad_image:'อ่านไฟล์รูปไม่ได้ — รองรับ JPG / PNG / WEBP (ถ้าเป็น HEIC จากไอโฟน ให้แปลงเป็น JPG ก่อน)',
+      img_small:'รูปเล็กเกินไป ควรกว้างอย่างน้อย 300 พิกเซล',
+      no_upload:'ยังไม่ได้อัปโหลดรูป',
+      render_fail:'บันทึกรูปแล้วแต่สร้างแสตมป์ไม่สำเร็จ กรุณาแจ้งเจ้าหน้าที่' },
+  },
+  en: {
+    htmlLang:'en',
+    title:'Check your stamp sheet',
+    subtitle:'Enter your passport number to see your personalised stamp sheet<br>You may change the photo <b>once</b> if you are not happy with it',
+    idLabel:'Passport number <span style="color:var(--red)">(for non-Thai runners)</span>',
+    idHint:'Thai runners: enter your 13-digit Thai ID number instead',
+    idPlaceholder:'Passport no. you registered with',
+    lnameLabel:'Last name (to confirm your identity)',
+    lnamePlaceholder:'Last name as registered',
+    btnCheck:'Check',
+    checking:'Checking…',
+    portraitHint:'Your photo is <b>portrait</b>, so a blurred background was added on both sides — for a full-frame look, we suggest uploading a <b>landscape</b> photo.',
+    btnChange:'📷 Change photo (once only)',
+    btnSave:'⬇️ Save preview image',
+    usedUp:'✅ Photo changed — you have used your one-time change.',
+    previewNote:'This is a low-resolution preview. The printed stamp will be much sharper.',
+    pickTitle:'Choose a new photo',
+    pickHint:'Best results: a <b>landscape</b> photo, face clearly visible, no sunglasses · JPG/PNG up to 25MB',
+    dropText:'📷 Tap to choose a photo or take a new one',
+    making:'Creating preview…',
+    capOld:'Current',
+    capNew:'New (preview)',
+    confirmWarn:'⚠️ Once you confirm, <b>it cannot be changed again</b> — please check carefully.',
+    btnConfirm:'✅ Confirm this photo',
+    btnPickAgain:'Choose another photo',
+    btnCancel:'Cancel',
+    saving:'Saving…',
+    confirmAsk:'Use this photo? You can only change it once.',
+    footer:'City Fun Run 2026<br>Your data is kept confidential and used only to produce your stamp.',
+    needLastName:'More than one runner uses this number. Please also enter your last name.',
+    stillPortrait:'This photo is still portrait, so a blurred background will be added — choose a landscape photo for a full frame.',
+    netErr:'Connection failed. Please try again.',
+    idTooShort:'Please enter your full passport / ID number',
+    err:{ rate_limited:'Too many failed attempts. Please wait 10 minutes and try again.',
+      id_short:'Please enter your passport number (or 13-digit Thai ID for Thai runners).',
+      not_found:'No runner found with this number. Please check and try again.',
+      lastname_bad:'Last name does not match our records.',
+      expired:'Session expired. Please enter your ID number again.',
+      used:'The photo can only be changed once, and you have already used it.',
+      too_big:'File is larger than 25MB', too_small:'File looks too small',
+      bad_image:'Could not read the image — JPG / PNG / WEBP supported (convert iPhone HEIC to JPG first).',
+      img_small:'Image is too small — it should be at least 300 pixels wide.',
+      no_upload:'No photo uploaded yet',
+      render_fail:'Photo saved but the stamp could not be created. Please contact staff.' },
+  },
+};
+// เคยเลือกไว้ใช้ค่านั้น ถ้ายังไม่เคยเลือกให้เดาจากภาษาเบราว์เซอร์
+let LANG = localStorage.getItem('emsLang')
+  || ((navigator.language || '').toLowerCase().startsWith('th') ? 'th' : 'en');
+if (!I18N[LANG]) LANG = 'th';
+const T = () => I18N[LANG];
+
+function applyLang(){
+  const t = T();
+  document.documentElement.lang = t.htmlLang;
+  $$('[data-t]').forEach(el => { const k = el.dataset.t; if (t[k] != null) el.innerHTML = t[k]; });
+  $('#lname').placeholder = t.lnamePlaceholder;
+  if (t.idPlaceholder) $('#nid').placeholder = t.idPlaceholder;
+  $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  if (RUNNER) renderView(true);
+}
+$$('.lang button').forEach(b => b.onclick = () => {
+  LANG = b.dataset.lang; localStorage.setItem('emsLang', LANG); applyLang();
+});
+const errText = (j) => (j && j.code && T().err[j.code]) || (j && j.error) || T().netErr;
+
+/* ---------------- flow ---------------- */
+let TOKEN = null, RUNNER = null;
+function show(el,on){ $(el).classList.toggle('hide',!on); }
+function msg(el,text,cls){ const m=$(el); m.innerHTML=text||''; m.className='msg '+(cls||'err')+(text?' on':''); }
+
+$('#nid').addEventListener('keydown', e => { if(e.key==='Enter') verify(); });
+$('#lname').addEventListener('keydown', e => { if(e.key==='Enter') verify(); });
+$('#btnVerify').onclick = verify;
+
+async function verify(){
+  const b=$('#btnVerify'); msg('#vErr','');
+  const nationalId=$('#nid').value.trim(), lastName=$('#lname').value.trim();
+  if(nationalId.replace(/[^0-9A-Za-z]/g,'').length<6) return msg('#vErr',T().idTooShort);
+  b.disabled=true; b.innerHTML='<span class="spin"></span>'+T().checking;
+  try{
+    const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nationalId,lastName})});
+    const j=await r.json();
+    if(j.needLastName){ show('#lastNameWrap',true); msg('#vErr',T().needLastName,'warn'); $('#lname').focus(); return; }
+    if(!r.ok) return msg('#vErr', errText(j));
+    TOKEN=j.token; RUNNER=j.runner; renderView();
+  }catch{ msg('#vErr',T().netErr); }
+  finally{ b.disabled=false; b.textContent=T().btnCheck; }
+}
+
+function renderView(keepScroll){
+  show('#stepVerify',false); show('#stepUpload',false); show('#stepView',true);
+  $('#rSerial').textContent='EMS'+RUNNER.serial+'TH';
+  $('#rName').textContent=RUNNER.first_name+' '+RUNNER.last_name;
+  $('#rMeta').textContent=(RUNNER.race||'')+(RUNNER.ticket_type?' · '+RUNNER.ticket_type:'');
+  if(!keepScroll) $('#rSheet').src='/api/sheet?token='+encodeURIComponent(TOKEN)+'&t='+Date.now();
+  show('#hintPortrait', RUNNER.orient==='portrait' && RUNNER.canReplace);
+  show('#btnChange', RUNNER.canReplace);
+  show('#doneMsg', !RUNNER.canReplace);
+  if(!keepScroll) window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#btnSave').onclick=()=>{ const a=document.createElement('a');
+  a.href='/api/sheet?token='+encodeURIComponent(TOKEN); a.download='EMS'+RUNNER.serial+'TH.jpg'; a.click(); };
+
+$('#btnChange').onclick=()=>{ show('#stepView',false); show('#stepUpload',true);
+  show('#previewWrap',false); msg('#uErr',''); window.scrollTo({top:0,behavior:'smooth'}); };
+$('#btnCancel').onclick=()=>renderView();
+$('#btnPickAgain').onclick=()=>$('#file').click();
+$('#drop').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{ if(e.target.files[0]) upload(e.target.files[0]); };
+
+async function upload(f){
+  msg('#uErr',''); show('#previewWrap',false);
+  $('#drop').innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--navy)"></span>'+T().making;
+  try{
+    const r=await fetch('/api/upload-preview?token='+encodeURIComponent(TOKEN),
+      {method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f});
+    const j=await r.json();
+    if(!r.ok){ msg('#uErr', errText(j)); return; }
+    $('#oldShot').src='/api/sheet?token='+encodeURIComponent(TOKEN);
+    $('#newShot').src='/api/upload-preview-image?token='+encodeURIComponent(TOKEN)+'&t='+Date.now();
+    show('#previewWrap',true);
+    if(j.orient==='portrait') msg('#uErr',T().stillPortrait,'warn');
+  }catch{ msg('#uErr',T().netErr); }
+  finally{ $('#drop').textContent=T().dropText; $('#file').value=''; }
+}
+
+$('#btnCommit').onclick=async()=>{
+  if(!confirm(T().confirmAsk)) return;
+  const b=$('#btnCommit'); b.disabled=true; b.innerHTML='<span class="spin"></span>'+T().saving;
+  try{
+    const r=await fetch('/api/upload-commit?token='+encodeURIComponent(TOKEN),{method:'POST'});
+    const j=await r.json();
+    if(!r.ok){ msg('#uErr', errText(j)); return; }
+    RUNNER.canReplace=false; RUNNER.replaced=true; RUNNER.orient=null;
+    renderView();
+  }catch{ msg('#uErr',T().netErr); }
+  finally{ b.disabled=false; b.textContent=T().btnConfirm; }
+};
+
+applyLang();
+</script>
+</body>
+</html>

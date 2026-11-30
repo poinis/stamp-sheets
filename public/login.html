@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stamp Sheets — เข้าสู่ระบบ</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;display:grid;place-items:center;padding:20px;background:#03123a;
+    color:#e8ecf1;font:400 15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif}
+  form{background:#0d1b3f;border:1px solid #23325e;border-radius:14px;padding:26px;width:100%;max-width:360px}
+  h1{font-size:20px;margin-bottom:4px}h1 span{color:#ec212a}
+  p{color:#93a4cc;font-size:14px;margin-bottom:16px}
+  input{width:100%;background:#03123a;border:1px solid #23325e;border-radius:9px;color:#fff;
+    padding:11px;font:inherit;margin-bottom:10px;outline:0}
+  button{width:100%;background:#ec212a;border:0;border-radius:9px;color:#fff;padding:12px;
+    font:600 15px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
+  .err{color:#ff8b8b;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Stamp <span>Sheets</span> · เข้าสู่ระบบ</h1>
+  <p>ใส่รหัสผ่านเดียวกับหน้าดาวน์โหลดรูป</p>
+  <input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" required autofocus>
+  <div class="err" id="e"></div>
+  <button id="b">เข้าสู่ระบบ</button>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  document.getElementById('e').textContent = '';
+  const r = await fetch('/bib/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: document.getElementById('pw').value }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { document.getElementById('e').textContent = d.error || 'เข้าไม่ได้'; return; }
+  const q = new URLSearchParams(location.search).get('next');
+  location.reload();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stamp Sheets — แผ่นที่ต้องปริ้นใหม่</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f1216;--panel:#171b21;--panel2:#1e232b;--line:#2a3038;--text:#e8ecf1;--muted:#98a2b0;--red:#ec212a;--gold:#f0a020}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}   /* .lb ตั้ง display:grid ไว้ ถ้าไม่มีบรรทัดนี้ hidden จะไม่ทำงาน หน้าจะมืดทั้งจอ */
+  body{background:var(--bg);color:var(--text);font:400 15px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:20px 16px 60px}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:20px}h1 span{color:var(--red)}
+  .grow{flex:1}
+  a.btn,button{font:inherit;cursor:pointer;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:9px 16px;text-decoration:none;display:inline-block}
+  a.btn:hover,button:hover{border-color:#3c4553}
+  .primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px;color:var(--muted)}
+  .chip b{color:var(--gold)}
+  .add{display:flex;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;margin-bottom:18px;align-items:center}
+  .add input{flex:1;min-width:240px;background:var(--bg);border:1px solid var(--line);border-radius:9px;
+    color:var(--text);padding:10px;font:inherit;outline:0}
+  .add .hint{font-size:13px;color:var(--muted);width:100%}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .it{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .it img{width:100%;display:block;background:#0b0d10;cursor:zoom-in}
+  .row{display:flex;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap}
+  .bib{font-weight:700;color:var(--gold)}
+  .nm{font-size:13px;color:var(--muted);width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row a,.row button{padding:5px 10px;font-size:13px}
+  .empty{padding:40px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:grid;place-items:center;padding:16px}
+  .lb img{max-width:100%;max-height:92vh}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Stamp <span>Sheets</span> · แผ่นที่ต้องปริ้นใหม่</h1>
+    <div class="chip">ทั้งหมด <b id="n">–</b> แผ่น</div>
+    <div class="grow"></div>
+    <a class="btn primary" href="/reprint/api/pdf">ดาวน์โหลด PDF ทั้งชุด</a>
+  </header>
+
+  <div class="add">
+    <input id="bibs" placeholder="เพิ่มเลขบิบ เช่น 10167 10187 50116" autocomplete="off">
+    <input id="note" placeholder="เหตุผล (ไม่ใส่ก็ได้) เช่น รอยปะโดนตา" autocomplete="off" style="max-width:260px">
+    <button class="primary" id="add">เพิ่มเข้ารายการ</button>
+    <div class="hint">พิมพ์หลายเลขคั่นด้วยเว้นวรรคหรือคอมมาก็ได้ · เอาออกจากรายการได้ที่ปุ่มใต้รูปแต่ละแผ่น</div>
+  </div>
+
+  <div id="box"></div>
+</div>
+<div class="lb" id="lb" hidden><img id="lbImg" alt=""></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function load() {
+  const r = await fetch('/reprint/api/list');
+  if (r.status === 401) { location.href = '/reprint'; return; }
+  const d = await r.json();
+  $('#n').textContent = d.rows.length;
+  $('#box').innerHTML = d.rows.length ? `<div class="grid">${d.rows.map((x) => `
+    <div class="it">
+      <img loading="lazy" src="/reprint/api/thumb/${x.serial}.jpg" data-s="${x.serial}" alt="${x.serial}">
+      <div class="row">
+        <span class="bib">${esc(x.serial)}</span><span style="color:#8fa0b8">${esc(x.race || '')}</span>
+        <span class="grow" style="flex:1"></span>
+        <a class="btn" href="/reprint/api/sheet/${x.serial}.jpg">JPG</a>
+        <button data-rm="${x.serial}">เอาออก</button>
+        <div class="nm">${esc(x.name)}${x.note ? ' · ' + esc(x.note) : ''}</div>
+      </div>
+    </div>`).join('')}</div>` : '<div class="empty">ยังไม่มีแผ่นในรายการ — ใส่เลขบิบด้านบนเพื่อเพิ่ม</div>';
+}
+
+$('#add').addEventListener('click', async () => {
+  const bibs = $('#bibs').value.trim();
+  if (!bibs) return;
+  const d = await (await fetch('/reprint/api/add', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ bibs, note: $('#note').value.trim() }) })).json();
+  $('#bibs').value = '';
+  if (d.miss && d.miss.length) alert('ไม่พบเลขบิบ: ' + d.miss.join(', '));
+  load();
+});
+document.addEventListener('click', async (e) => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) {
+    await fetch('/reprint/api/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ serial: rm.dataset.rm }) });
+    return load();
+  }
+  const img = e.target.closest('.it img');
+  if (img) { $('#lbImg').src = '/reprint/api/thumb/' + img.dataset.s + '.jpg'; $('#lb').hidden = false; return; }
+  if (e.target.closest('#lb')) $('#lb').hidden = true;
+});
+load();
+</script>
+</body>
+</html>

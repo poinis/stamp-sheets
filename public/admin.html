@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stamp Sheets — ตรวจแผ่นแสตมป์</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171b21; --panel2:#1e232b; --line:#2a3038;
+    --text:#e8ecf1; --muted:#98a2b0;
+    --red:#ec212a; --green:#2fbf71; --amber:#f0a020; --blue:#3aa0ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:400 15px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+  a{color:var(--blue)}
+  .wrap{max-width:1500px;margin:0 auto;padding:0 20px}
+
+  header{position:sticky;top:0;z-index:30;background:rgba(15,18,22,.94);
+         backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:18px;letter-spacing:.01em}
+  .brand span{color:var(--red)}
+  .grow{flex:1}
+  .stat{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+        padding:5px 13px;font-size:13px;color:var(--muted);white-space:nowrap}
+  .chip b{color:var(--text);font-weight:600}
+  .chip.ok b{color:var(--green)} .chip.wait b{color:var(--amber)} .chip.bad b{color:var(--red)}
+
+  .tools{display:flex;gap:10px;align-items:center;padding:0 0 14px;flex-wrap:wrap}
+  input[type=text],input[type=search],input[type=tel]{
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    color:var(--text);padding:9px 12px;font:inherit;font-size:14px;outline:0}
+  input:focus{border-color:var(--blue)}
+  .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{background:none;border:0;color:var(--muted);padding:9px 15px;font:inherit;
+              font-size:14px;cursor:pointer}
+  .seg button.on{background:var(--panel2);color:var(--text);font-weight:600}
+  .btn{background:var(--panel);border:1px solid var(--line);color:var(--text);
+       border-radius:9px;padding:9px 16px;font:inherit;font-size:14px;cursor:pointer}
+  .btn:hover{border-color:#3d4653}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .btn.ghost{color:var(--muted)}
+
+  .grid{display:grid;gap:16px;padding-bottom:60px;
+        grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+        display:flex;flex-direction:column}
+  .card.pass{border-color:#2b5c42}
+  .card.fail{border-color:#6b2c2c}
+  .shot{position:relative;background:#fff;aspect-ratio:1748/2481;cursor:zoom-in}
+  .shot img{width:100%;height:100%;object-fit:contain;display:block}
+  .shot .tag{position:absolute;top:9px;left:9px;background:rgba(0,0,0,.62);color:#fff;
+             font-size:12px;padding:3px 9px;border-radius:6px;font-weight:600}
+  .shot .verdict{position:absolute;top:9px;right:9px;font-size:12px;font-weight:700;
+             padding:3px 10px;border-radius:6px}
+  .shot .verdict.pass{background:var(--green);color:#04140b}
+  .shot .verdict.fail{background:var(--red);color:#fff}
+  .meta{padding:12px 13px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .who{display:flex;align-items:baseline;gap:9px}
+  .orig{color:#7fb2ff;text-decoration:none;font-size:12px}
+  .orig:hover{text-decoration:underline}
+  .bib{font-weight:700;color:var(--red);font-size:16px;letter-spacing:.01em}
+  .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub{font-size:12px;color:var(--muted)}
+  .calls{display:flex;flex-direction:column;gap:7px}
+  .call{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);
+        border-radius:10px;padding:8px 11px;text-decoration:none;color:var(--text);font-size:14px}
+  .call:hover{border-color:#3d4653}
+  .call .ic{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:grid;place-items:center;
+            background:#1c3a2a;color:var(--green);font-size:13px}
+  .call.sos .ic{background:#3a1f1f;color:#ff8b8b}
+  .call .lb{color:var(--muted);font-size:12px;flex:0 0 58px}
+  .call .no{font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .call.none{opacity:.45;pointer-events:none}
+  .call.none .no{font-weight:400;color:var(--muted)}
+  .act{display:flex;gap:8px}
+  .act .btn{flex:1;text-align:center}
+  .btn.pass{background:#17301f;border-color:#2b5c42;color:#8fe0ae}
+  .btn.pass.on{background:var(--green);border-color:var(--green);color:#04140b;font-weight:700}
+  .btn.fail{background:#2e1a1a;border-color:#5a2c2c;color:#ffa9a9}
+  .btn.fail.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+
+  .empty{padding:70px 0;text-align:center;color:var(--muted)}
+  .pager{display:flex;justify-content:center;align-items:center;gap:6px;padding:4px 0 60px;flex-wrap:wrap}
+  .pager button{min-width:40px;background:var(--panel);border:1px solid var(--line);color:var(--text);
+                border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .pager button:hover:not(:disabled){border-color:#3d4653}
+  .pager button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  .pager button:disabled{opacity:.35;cursor:default}
+  .pager .gap{color:var(--muted);padding:0 2px}
+
+  /* ---- export / รูปใหม่จาก Drive ---- */
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.blue{background:#13263a;border-color:#244a70;color:#9fd0ff}
+  .chip.info b{color:var(--blue)}
+  .exp{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);
+       border:1px solid var(--line);border-radius:10px;padding:7px 8px 7px 11px;font-size:12.5px;line-height:1.4}
+  .exp .st{color:var(--muted)}
+  .exp.done .st{color:#8fe0ae}
+  .exp.todo .st b, .exp.todo .st em{color:var(--amber);font-style:normal}
+  .exp .btn{padding:6px 12px;font-size:13px;white-space:nowrap}
+  .lock{font-size:12px;color:var(--muted)}
+  .fixinfo{font-size:12.5px;color:#9fd0ff;background:#13263a;border:1px solid #244a70;border-radius:8px;padding:6px 9px}
+  .fixinfo.err{color:#ffcf8a;background:#2e2412;border-color:#5c4620}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--line)}
+  .shot .tag.new{background:var(--blue)}
+  @media (min-width:760px){ .card.wide{grid-column:span 2} }
+  .jobbar{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+          border-radius:10px;padding:9px 13px;margin:0 0 12px;font-size:13.5px}
+  .jobbar .prog{flex:1;height:6px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .jobbar .prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+  .syncinfo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 13px;
+            margin:0 0 12px;font-size:13.5px}
+  .syncinfo ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;max-height:130px;overflow:auto}
+  .syncinfo .x{float:right;background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+  .box.wide{max-width:680px}
+  .raceseg button b{font-weight:600;color:var(--muted);margin-left:4px;font-size:12.5px}
+  .raceseg button.on b{color:var(--text)}
+  .fgroup{padding:7px 10px;background:var(--panel2);font-weight:600;font-size:13px;border-bottom:1px solid var(--line);
+          display:flex;justify-content:space-between;position:sticky;top:0}
+  .fgroup span{color:var(--muted);font-weight:400}
+  #expRace{flex-wrap:wrap}
+  .expscope{display:flex;margin:14px 0 10px}
+  .expsum{background:var(--panel2);border-radius:10px;padding:11px 13px;font-size:14px;margin-bottom:10px}
+  .expsum b{color:var(--text)}
+  .files{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .frow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .frow:last-child{border-bottom:0}
+  .frow .no{font-weight:600;min-width:70px;font-variant-numeric:tabular-nums}
+  .frow .rg{flex:1;color:var(--muted);font-variant-numeric:tabular-nums}
+  .frow .btn{padding:5px 12px;font-size:13px}
+  .frow.got .no{color:var(--green)}
+  .hist{margin-top:14px;font-size:12.5px;color:var(--muted)}
+  .hist h4{margin:0 0 6px;font-size:13px;color:var(--text);font-weight:600}
+  .hist div{padding:3px 0;border-bottom:1px dashed var(--line)}
+  .exprow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .exprow .btn{flex:1}
+  .explast{font-size:12.5px;color:var(--green);min-height:18px;margin-top:8px}
+
+  /* ---- popup ---- */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);
+         display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.on{display:flex}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+       max-width:430px;width:100%;padding:24px}
+  .box h3{margin:0 0 10px;font-size:18px}
+  .box p{margin:0 0 6px;color:var(--muted);font-size:14px}
+  .box .who2{background:var(--panel2);border-radius:10px;padding:12px;margin:14px 0;font-size:14px}
+  .box .who2 b{color:var(--red)}
+  /* กล่องเหตุผลตอนกด "ไม่ผ่าน" */
+  .why{display:none;margin-top:14px}
+  .why.on{display:block}
+  .why label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .why textarea{width:100%;box-sizing:border-box;background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;
+    min-height:64px;resize:vertical}
+  .why textarea:focus{outline:none;border-color:var(--red)}
+  .why .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .why .quick button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+  .why .quick button:hover{border-color:var(--red);color:var(--text)}
+  .why .warn{color:var(--red);font-size:12.5px;margin-top:8px;min-height:16px}
+  /* เหตุผลที่บันทึกไว้ โชว์บนการ์ด */
+  .reason{background:#2a1616;border:1px solid #5a2c2c;color:#ffb4b4;border-radius:8px;
+    padding:6px 9px;font-size:12.5px;line-height:1.45;word-break:break-word}
+  /* บันทึกการติดต่อ (แยกจากเหตุผลไม่ผ่าน) */
+  .contact{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:6px}
+  .contact .ch{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+  .contact textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line);
+    border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;min-height:42px;resize:vertical}
+  .contact textarea:focus{outline:none;border-color:var(--blue)}
+  .contact .cr{display:flex;align-items:center;gap:8px}
+  .contact .cr .btn{padding:5px 12px;font-size:12.5px}
+  .contact .cs{font-size:12px;color:var(--green)}
+  .box .row{display:flex;gap:10px;margin-top:18px}
+  .box .row .btn{flex:1}
+
+  .lightbox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.9);display:none;
+            align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:6px}
+
+  /* ---- login ---- */
+  .login{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login form{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+              padding:30px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}
+  .login h1{margin:0;font-size:20px}
+  .err{color:#ff8b8b;font-size:13px;min-height:18px}
+  .hide{display:none!important}
+  .grpseg button{padding:8px 14px}
+  .grpseg button.on{background:var(--red);color:#fff}
+  .grpseg button i{font-style:normal;opacity:.75;font-size:12px;margin-left:5px}
+  .grpseg button em{font-style:normal;background:var(--blue);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:5px}
+  .rpbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);
+         border-radius:10px;padding:10px 12px;margin:0 0 14px}
+  .rpdel{color:var(--muted);font-size:12px;margin-left:10px}
+  .rpdel:hover{color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<div class="login" id="login">
+  <form id="loginForm">
+    <h1>Stamp Sheets <span style="color:var(--muted);font-weight:400">— ตรวจแผ่นแสตมป์</span></h1>
+    <input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">เข้าสู่ระบบ</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<!-- ========== APP ========== -->
+<div id="app" class="hide">
+  <header>
+    <div class="wrap">
+      <div class="bar">
+        <div class="brand">Stamp<span>Sheets</span></div>
+        <div class="seg grpseg hide" id="grpSeg" title="ยอด รายการ และไฟล์ดาวน์โหลดแยกกันทุกกลุ่ม"></div>
+        <div class="stat" id="stats"></div>
+        <div class="grow"></div>
+        <button class="btn ghost" id="logout">ออกจากระบบ</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="rpbar hide" id="rpBar">
+      <b id="rpLabel">เพิ่มเลขบิบเข้า Reprint</b>
+      <input type="text" id="rpBibs" placeholder="เลขบิบ คั่นด้วยเว้นวรรค/จุลภาค เช่น 10167 10532" style="min-width:300px">
+      <input type="text" id="rpNote" placeholder="หมายเหตุ (ไม่ใส่ก็ได้)" style="min-width:200px">
+      <button class="btn primary" id="rpAdd">เพิ่ม</button>
+      <span class="sub" id="rpMsg"></span>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="ค้นหา BIB หรือชื่อ…" style="min-width:230px">
+      <div class="seg" id="filter">
+        <button data-f="" class="on">ทั้งหมด</button>
+        <button data-f="unreviewed">ยังไม่ตรวจ</button>
+        <button data-f="pass">ผ่าน</button>
+        <button data-f="fail">ไม่ผ่าน</button>
+        <button data-f="fixready">รูปใหม่รอตรวจ</button>
+        <button data-f="toexport" title="ผ่านแล้วแต่ไฟล์ล่าสุดยังไม่ได้โหลดไปพิมพ์ — รวมแผ่นที่แก้หลังโหลดครั้งก่อนด้วย">รอโหลดไปพิมพ์</button>
+      </div>
+      <div class="seg raceseg" id="raceSeg"><button data-r="" class="on">ทุกระยะ</button></div>
+      <div class="grow"></div>
+      <!-- data-for = แสดงเฉพาะตอนอยู่ตัวกรองไหน (ดู toolsFor) -->
+      <button class="btn blue hide" id="syncBtn" data-for="fail fixready">ดึงรูปใหม่จาก Drive</button>
+      <button class="btn primary hide" id="exportBtn" data-for="pass toexport" data-race="1">Export PDF</button>
+      <button class="btn pass hide" id="passPage" data-for="unreviewed">ผ่านทั้งหมดในหน้านี้</button>
+      <span class="sub" id="shown"></span>
+    </div>
+    <div class="jobbar hide" id="jobbar"><span id="jobText"></span><div class="prog"><i id="jobProg"></i></div></div>
+    <div class="syncinfo hide" id="syncInfo"></div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty hide" id="empty">ไม่พบรายการ</div>
+    <div class="pager" id="pager"></div>
+  </div>
+</div>
+
+<!-- ========== popup ยืนยัน ========== -->
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="mTitle">ยืนยันทำเครื่องหมายว่าตรวจแล้ว</h3>
+    <p id="mDesc">กดยืนยันแล้วรายการนี้จะถูกบันทึกว่าตรวจเรียบร้อย</p>
+    <div class="who2" id="mWho"></div>
+    <div class="why" id="mWhy">
+      <label for="mNote">เหตุผลที่ไม่ผ่าน <span style="color:var(--red)">*</span> (บันทึกไว้ให้คนที่มาแก้ต่อ)</label>
+      <textarea id="mNote" placeholder="เช่น ตาหลับ มองไม่เห็นหน้า / รูปมีคนอื่นติดมาด้วย"></textarea>
+      <div class="quick" id="mQuick"></div>
+      <div class="warn" id="mWarn"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="mNo">ยกเลิก</button>
+      <button class="btn primary" id="mYes">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lbImg" alt=""></div>
+
+<!-- ========== export PDF ========== -->
+<div class="modal" id="expModal">
+  <div class="box wide">
+    <h3 id="expTitle">Export PDF สำหรับพิมพ์</h3>
+    <p>แผ่นที่ผ่านทั้งหมด · หน้าละ 1 แผ่นเต็ม A5 · ไฟล์ละ 20 แผ่น แยกตามระยะ เรียงตาม BIB</p>
+    <div class="seg expscope" id="expRace"></div>
+    <div class="expsum" id="expSum">กำลังคำนวณ…</div>
+    <div class="files" id="expFiles"></div>
+    <div class="explast" id="expLast"></div>
+    <div class="exprow">
+      <button class="btn" id="expClose">ปิด</button>
+      <button class="btn primary" id="expZip">โหลดทั้งหมดเป็น ZIP</button>
+    </div>
+    <div class="hist" id="expHist"></div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let state = { q: '', filter: '', race: '', page: 0, pages: 1, matched: 0, items: [] };
+
+/* ---------- auth ---------- */
+// ล็อกอินจาก /vr = รหัส VR (เห็นเฉพาะ VR) · จาก /admin = แอดมินหลัก เห็นทุกกลุ่ม สลับที่แท็บบนหัวจอ (1 ต.ค. 2026)
+// กลุ่ม: ชุดเดิม / Reprint / VR — ยอด รายการ และไฟล์ดาวน์โหลดแยกกันทุกอย่าง (เซิร์ฟเวอร์รับ ?group=)
+const EV = location.pathname.replace(/[/]+$/, '') === '/vr' ? 'VR' : 'EMS';   // ใช้เลือกรหัสตอนล็อกอินเท่านั้น
+const GROUPS = { EMS: 'ชุดเดิม', RP: 'Reprint', RP2: 'Reprint 2', VR: 'VR 40K' };   // ตัวสำรอง — ชื่อ/ลำดับจริงมาจาก /admin/api/groups
+let LOCKED = EV === 'VR';
+let G = (() => {
+  if (LOCKED) return 'VR';
+  const u = (new URLSearchParams(location.search).get('g') || '').toUpperCase();
+  if (GROUPS[u]) return u;
+  try { const v = localStorage.getItem('stampsheets.group'); if (GROUPS[v]) return v; } catch (e) {}
+  return 'EMS';
+})();
+function withEvent(p) {
+  if (!p.startsWith('/admin/api/')) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'group=' + G;
+}
+async function api(path, opt) {
+  const r = await fetch(withEvent(path), Object.assign({ headers: { 'Content-Type': 'application/json' } }, opt));
+  if (r.status === 401) { showLogin(); throw new Error('unauthorized'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function showLogin() { $('#login').classList.remove('hide'); $('#app').classList.add('hide'); }
+function paintGroup(gc) {
+  const lbl = (k) => (gc && gc[k] && gc[k].label) || GROUPS[k] || k;
+  document.title = 'Stamp Sheets · ' + (G === 'VR' ? 'Virtual Run' : G.startsWith('RP') ? lbl(G) : 'City Fun Run 2026');
+  $('#expTitle').textContent = 'Export PDF สำหรับพิมพ์ — ' + (LOCKED ? 'Virtual Run 40K' : lbl(G));
+  $('#rpBar').classList.toggle('hide', LOCKED || !G.startsWith('RP'));
+  $('#rpLabel').textContent = 'เพิ่มเลขบิบเข้า ' + lbl(G);
+  const seg = $('#grpSeg');
+  seg.classList.toggle('hide', LOCKED);
+  if (LOCKED) return;
+  seg.innerHTML = Object.keys(gc || GROUPS).map((k) => {
+    const n = gc && gc[k];
+    const badge = n ? ` <i>${n.total.toLocaleString()}</i>` + (n.fixReady ? ` <em title="รูปใหม่รอตรวจ">${n.fixReady}</em>` : '') : '';
+    return `<button data-g="${k}" class="${k === G ? 'on' : ''}">${lbl(k)}${badge}</button>`;
+  }).join('');
+}
+let lastGroups = null;
+async function refreshGroups() {
+  if (LOCKED) return paintGroup();
+  try { lastGroups = (await api('/admin/api/groups')).groups; } catch (e) {}
+  paintGroup(lastGroups);
+}
+if (EV === 'VR') {
+  const h = document.querySelector('#login h1');
+  if (h) h.insertAdjacentHTML('afterend', '<p class="sub" style="margin:6px 0 0">งาน Virtual Run 40K · ใช้รหัสของงานนี้เท่านั้น</p>');
+}
+paintGroup();
+function showApp() { $('#login').classList.add('hide'); $('#app').classList.remove('hide'); pollJob(); }
+
+$('#grpSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === G) return;
+  G = b.dataset.g;
+  try { localStorage.setItem('stampsheets.group', G); } catch (e2) {}
+  history.replaceState(null, '', location.pathname + '?g=' + G);
+  Object.assign(state, { q: '', filter: '', race: '', page: 0 });
+  $('#q').value = '';
+  [...$('#filter').children].forEach((x) => x.classList.toggle('on', x.dataset.f === ''));
+  toolsFor('');
+  paintGroup(lastGroups); reload(true);
+});
+$('#rpAdd').addEventListener('click', async () => {
+  const bibs = $('#rpBibs').value.trim(); if (!bibs) return;
+  const b = $('#rpAdd'); b.disabled = true; $('#rpMsg').textContent = 'กำลังเพิ่ม…';
+  try {
+    const d = await api('/admin/api/reprint/add', { method: 'POST', body: JSON.stringify({ bibs, note: $('#rpNote').value.trim() }) });
+    $('#rpMsg').textContent = (d.added.length ? '✓ เพิ่มแล้ว ' + d.added.join(', ') : '') +
+      (d.miss.length ? (d.added.length ? ' · ' : '') + 'ไม่พบ/ยังไม่มีแผ่น: ' + d.miss.join(', ') : '');
+    if (d.added.length) { $('#rpBibs').value = ''; $('#rpNote').value = ''; await reload(true); }
+  } catch (err) { $('#rpMsg').textContent = 'เพิ่มไม่สำเร็จ: ' + err.message; }
+  b.disabled = false;
+});
+$('#grid').addEventListener('click', async (e) => {
+  const a = e.target.closest('.js-rpdel'); if (!a) return;
+  e.preventDefault();
+  const id = +a.closest('.card').dataset.id, it = state.items.find((x) => x.id === id);
+  if (!it || !confirm('เอา ' + it.serial + ' ออกจากรายการ Reprint?\n(แผ่นจะกลับไปอยู่ในชุดเดิม ไม่ได้ลบข้อมูล)')) return;
+  try { await api('/admin/api/reprint/remove', { method: 'POST', body: JSON.stringify({ serial: it.serial }) }); await reload(false, true); }
+  catch (err) { alert('ไม่สำเร็จ: ' + err.message); }
+});
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#loginErr').textContent = '';
+  try {
+    await api('/admin/api/login', { method: 'POST', body: JSON.stringify({ password: $('#pw').value, event: EV }) });
+    $('#pw').value = '';
+    showApp(); reload(true);
+  } catch (err) { $('#loginErr').textContent = err.message; }
+});
+$('#logout').addEventListener('click', async () => {
+  await fetch('/admin/api/logout', { method: 'POST' });
+  showLogin();
+});
+
+/* ---------- list ---------- */
+function statChips(c) {
+  $('#stats').innerHTML =
+    `<span class="chip">ทั้งหมด <b>${c.total}</b></span>` +
+    `<span class="chip ok">ผ่าน <b>${c.passed || 0}</b></span>` +
+    `<span class="chip bad">ไม่ผ่าน <b>${c.failed || 0}</b></span>` +
+    `<span class="chip wait">ยังไม่ตรวจ <b>${c.pending || 0}</b></span>` +
+    (c.fixReady ? `<span class="chip info">รูปใหม่รอตรวจ <b>${c.fixReady}</b></span>` : '') +
+    `<span class="chip wait" title="ผ่านแล้วแต่ไฟล์ล่าสุดยังไม่ได้โหลดไปพิมพ์ (รวมแผ่นที่แก้หลังโหลดครั้งก่อน)">รอโหลดไปพิมพ์ <b>${c.toExport || 0}</b></span>`;
+}
+
+const fmt = (iso) => iso ? new Date(iso).toLocaleString('th-TH',
+  { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const mb = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+
+// แถวโทรออก — กดแล้วโทรได้เลย (มือถือจะเปิดหน้าโทร) ไม่ใช่ช่องแก้ไข
+function callRow(label, num, sos) {
+  const n = String(num || '').trim();
+  const tel = n.replace(/[^0-9+]/g, '');
+  const cls = 'call' + (sos ? ' sos' : '') + (tel ? '' : ' none');
+  const inner = `<span class="ic">${sos ? '!' : '☎'}</span>` +
+                `<span class="lb">${label}</span>` +
+                `<span class="no">${esc(n) || 'ไม่มีเบอร์'}</span>`;
+  return tel ? `<a class="${cls}" href="tel:${esc(tel)}">${inner}</a>`
+             : `<div class="${cls}">${inner}</div>`;
+}
+
+function card(it) {
+  // กลุ่ม Influencer: แสดงชื่อบนบิบก่อนชื่อจริง เช่น "EMS RUN CLUB · ชื่อ นามสกุล"
+  const real = [it.first_name, it.last_name].filter(Boolean).join(' ');
+  const name = it.bib_name ? `EMS ${it.bib_name}${real ? ' · ' + real : ''}` : real;
+  const v = it.verdict === 'pass' || it.verdict === 'fail' ? it.verdict : '';
+  const fixReady = v === 'fail' && it.fix_state === 'ready';
+  const recrop = it.fix_kind === 'recrop';   // ครอปใหม่จากรูปเดิม (ไม่ใช่รูปจาก Drive)
+  const ver = encodeURIComponent(it.sheet_at || '');
+  const who = `
+      <div class="who">
+        <span class="bib">${esc(it.serial)}</span>
+        <span class="nm" title="${esc(name)}">${esc(name) || '<span class="sub">ไม่มีชื่อ</span>'}</span>
+      </div>
+      <div class="sub">${esc(it.race || '-')}${it.orient ? ' · ' + esc(it.orient) : ''}${it.fix_state === 'applied' ? ' · เปลี่ยนรูปจาก Drive' : ''}</div>
+      <div class="sub"><a class="orig" href="#" data-zoom="/admin/api/photo/${it.id}" title="ดูรูปที่ผู้สมัครส่งมา ก่อนครอปลงแสตมป์">🖼 ภาพต้นฉบับ</a>${G.startsWith('RP') && !LOCKED ? '<a href="#" class="rpdel js-rpdel" title="ย้ายกลับไปชุดเดิม">✕ เอาออกจาก Reprint</a>' : ''}</div>
+      <div class="calls">
+        ${callRow('โทร', it.phone, false)}
+        ${callRow('ฉุกเฉิน', it.emergency_phone, true)}
+      </div>
+      ${v === 'fail' && it.note ? `<div class="reason">${esc(it.note)}</div>` : ''}
+      ${v === 'fail' ? contactBox(it) : ''}`;
+
+  // ไม่ผ่าน + มีรูปใหม่จาก Drive: การ์ดกว้าง 2 ช่อง เทียบรูปเดิม/รูปใหม่
+  if (fixReady) {
+    return `
+  <div class="card fail wide" data-id="${it.id}">
+    <div class="pair">
+      <div class="shot" data-zoom="/admin/api/sheet/${it.id}?v=${ver}">
+        <img loading="lazy" src="/admin/api/thumb/${it.id}?v=${ver}" alt="รูปเดิม ${esc(it.serial)}">
+        <span class="tag">รูปเดิม</span>
+        <span class="verdict fail">ไม่ผ่าน</span>
+      </div>
+      <div class="shot" data-zoom="/admin/api/fixsheet/${it.id}?v=${encodeURIComponent(it.fix_at || '')}">
+        <img loading="lazy" src="/admin/api/fixthumb/${it.id}?v=${encodeURIComponent(it.fix_at || '')}" alt="รูปใหม่ ${esc(it.serial)}">
+        <span class="tag new">${recrop ? esc(it.fix_name || 'ครอปใหม่') : 'รูปใหม่ · Drive'}</span>
+      </div>
+    </div>
+    <div class="meta">${who}
+      <div class="fixinfo">${recrop
+        ? `${esc(it.fix_name || 'ครอปใหม่')} จากรูปเดิม · เตรียมเมื่อ ${esc(fmt(it.fix_at))}`
+        : `รูปใหม่ไฟล์ "${esc(it.fix_name)}" · ดึงเมื่อ ${esc(fmt(it.fix_at))}`}</div>
+      <div class="act">
+        <button class="btn pass js-fixok">ใช้รูปใหม่ · ผ่าน</button>
+        <button class="btn fail js-fixno">รูปใหม่ยังไม่ผ่าน</button>
+      </div>
+    </div>
+  </div>`;
+  }
+
+  let bottom;
+  if (v === 'pass') {
+    // ผ่านแล้ว = ล็อก ไม่มีปุ่มเปลี่ยนผล มีแต่ export
+    const st = it.export_count
+      ? `✓ export แล้ว <b>${it.export_count}</b> ครั้ง · ${esc(fmt(it.last_export_at))}${it.needs_export ? ' · <em>แผ่นเปลี่ยนหลัง export</em>' : ''}`
+      : '<b>ยังไม่ได้โหลดไปพิมพ์</b>';
+    bottom = `
+      <div class="exp ${it.needs_export ? 'todo' : 'done'}">
+        <span class="st">${st}</span>
+        <button class="btn js-exp">Export PDF</button>
+      </div>`;
+  } else {
+    const fixNote = v === 'fail' && it.fix_state === 'error'
+      ? `<div class="fixinfo err">ดึงรูปจาก Drive ไม่สำเร็จ: ${esc(it.fix_err)}</div>`
+      : v === 'fail' && it.fix_state === 'rejected'
+        ? `<div class="fixinfo err">${recrop ? 'แบบครอปใหม่ถูกตีกลับ' : `รูปใหม่ "${esc(it.fix_name)}" ถูกตีกลับ`} · รออัปโหลดรูปใหม่ใน Drive</div>` : '';
+    bottom = `${fixNote}
+      <div class="act">
+        <button class="btn pass js-v" data-v="pass">ผ่าน</button>
+        <button class="btn fail ${v === 'fail' ? 'on' : ''} js-v" data-v="fail">ไม่ผ่าน</button>
+      </div>`;
+  }
+  return `
+  <div class="card ${v}" data-id="${it.id}">
+    <div class="shot" data-zoom="/admin/api/sheet/${it.id}?v=${ver}">
+      <img loading="lazy" src="/admin/api/thumb/${it.id}?v=${ver}" alt="แผ่นแสตมป์ ${esc(it.serial)}">
+      <span class="tag">${esc(it.serial)}</span>
+      ${v ? `<span class="verdict ${v}">${v === 'pass' ? 'ผ่าน' : 'ไม่ผ่าน'}</span>` : ''}
+    </div>
+    <div class="meta">${who}${bottom}
+    </div>
+  </div>`;
+}
+
+async function reload(reset, keepScroll) {
+  if (reset) state.page = 0;
+  const p = new URLSearchParams({ q: state.q, filter: state.filter, race: state.race, page: state.page });
+  let d = await api('/admin/api/list?' + p);
+  if (!d.items.length && state.page > 0 && d.matched) {   // หน้าสุดท้ายว่างหลังรายการย้ายกลุ่ม
+    state.page = d.pages - 1;
+    p.set('page', state.page);
+    d = await api('/admin/api/list?' + p);
+  }
+  state.pages = d.pages; state.matched = d.matched; state.items = d.items;
+  drawRaces(d.counts.byRace);
+  $('#grid').innerHTML = d.items.map(card).join('');
+  statChips(d.counts);
+  refreshGroups();
+  const from = d.matched ? state.page * 20 + 1 : 0;
+  $('#shown').textContent = d.matched
+    ? `${from}–${from + d.items.length - 1} จาก ${d.matched} รายการ`
+    : '';
+  $('#empty').classList.toggle('hide', d.items.length > 0);
+  drawPager();
+  if (!keepScroll) scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* แถบเลขหน้า — ย่อด้วย … เมื่อหน้าเยอะ */
+function drawPager() {
+  const n = state.pages, cur = state.page;
+  if (n <= 1) { $('#pager').innerHTML = ''; return; }
+  const nums = new Set([0, n - 1, cur, cur - 1, cur + 1]);
+  const list = [...nums].filter((i) => i >= 0 && i < n).sort((a, b) => a - b);
+  let html = `<button data-p="${cur - 1}" ${cur === 0 ? 'disabled' : ''}>‹ ก่อนหน้า</button>`;
+  let prev = -1;
+  for (const i of list) {
+    if (prev >= 0 && i - prev > 1) html += '<span class="gap">…</span>';
+    html += `<button data-p="${i}" class="${i === cur ? 'on' : ''}">${i + 1}</button>`;
+    prev = i;
+  }
+  html += `<button data-p="${cur + 1}" ${cur >= n - 1 ? 'disabled' : ''}>ถัดไป ›</button>`;
+  $('#pager').innerHTML = html;
+}
+
+$('#pager').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const p = +b.dataset.p;
+  if (p === state.page || p < 0 || p >= state.pages) return;
+  state.page = p; reload(false);
+});
+
+let t;
+$('#q').addEventListener('input', (e) => {
+  clearTimeout(t);
+  t = setTimeout(() => { state.q = e.target.value.trim(); reload(true); }, 250);
+});
+$('#filter').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...$('#filter').children].forEach((x) => x.classList.toggle('on', x === b));
+  state.filter = b.dataset.f; toolsFor(state.filter); reload(true);
+});
+
+/* ---------- ตัวกรองระยะ ---------- */
+function drawRaces(byRace) {
+  if (!byRace) return;
+  const btn = (r, label, n) => `<button data-r="${esc(r)}" class="${state.race === r ? 'on' : ''}">${esc(label)}<b>${n}</b></button>`;
+  const total = byRace.reduce((a, x) => a + x.total, 0);
+  $('#raceSeg').innerHTML = btn('', 'ทุกระยะ', total) + byRace.map((x) => btn(x.race, x.race, x.total)).join('');
+}
+$('#raceSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.race = b.dataset.r;
+  [...$('#raceSeg').children].forEach((x) => x.classList.toggle('on', x === b));
+  toolsFor(state.filter);
+  reload(true);
+});
+
+/* ปุ่มด้านบนโชว์เฉพาะตัวกรองที่เกี่ยวข้อง — ผ่านทั้งหน้า: ยังไม่ตรวจ · Export: ผ่าน/รอ export · Drive: ไม่ผ่าน/รูปใหม่รอตรวจ */
+function toolsFor(f) {
+  document.querySelectorAll('.tools [data-for]').forEach((b) => {
+    // data-race = โชว์ด้วยทุกครั้งที่เลือกระยะ (Export PDF — ลูกค้าอยากกดระยะแล้วเจอปุ่มเลย)
+    const show = b.dataset.for.split(' ').includes(f) || (b.dataset.race && state.race);
+    b.classList.toggle('hide', !show);
+  });
+  if ($('#syncBtn').classList.contains('hide')) $('#syncInfo').classList.add('hide');
+}
+
+/* ---------- ซูมดูแผ่นเต็ม ---------- */
+$('#grid').addEventListener('click', (e) => {
+  const z = e.target.closest('[data-zoom]');          // .shot (แผ่นแสตมป์) หรือลิงก์ภาพต้นฉบับ
+  if (!z) return;
+  e.preventDefault();
+  $('#lbImg').src = z.dataset.zoom;
+  $('#lightbox').classList.add('on');
+});
+$('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('on'));
+
+/* ---------- popup ยืนยันผลตรวจ ---------- */
+let pending = null;
+const LABEL = { pass: 'ผ่าน', fail: 'ไม่ผ่าน' };
+
+$('#grid').addEventListener('click', (e) => {
+  const b = e.target.closest('.js-v'); if (!b) return;
+  const card = b.closest('.card');
+  const id = +card.dataset.id;
+  const it = state.items.find((x) => x.id === id); if (!it) return;
+  const want = b.dataset.v;
+  const cur = it.verdict === 'pass' || it.verdict === 'fail' ? it.verdict : null;
+  if (cur === 'pass') return;                 // ผ่านแล้วล็อก
+  const to = cur === want ? null : want;      // กดปุ่มเดิมซ้ำ = ล้างผล
+  pending = { id, to, card };
+
+  const name = [it.first_name, it.last_name].filter(Boolean).join(' ') || '(ไม่มีชื่อ)';
+  $('#mTitle').textContent = to ? `ยืนยันผล "${LABEL[to]}"` : 'ล้างผลการตรวจ';
+  $('#mDesc').textContent = to === 'pass' ? 'แผ่นนี้จะถูกบันทึกว่าตรวจผ่าน พร้อมพิมพ์ — ผ่านแล้วแก้กลับไม่ได้'
+    : to === 'fail' ? 'แผ่นนี้จะถูกบันทึกว่าไม่ผ่าน ต้องแก้ไขหรือติดต่อผู้สมัคร'
+    : 'รายการนี้จะกลับไปอยู่ในกลุ่มที่ยังไม่ตรวจ';
+  $('#mWho').innerHTML = `<b>${esc(it.serial)}</b> — ${esc(name)}<br><span class="sub">${esc(it.race || '-')}</span>`;
+  $('#mYes').textContent = to ? 'ยืนยัน ' + LABEL[to] : 'ล้างผล';
+  $('#mYes').className = 'btn ' + (to === 'fail' ? 'primary' : to === 'pass' ? 'primary' : '');
+
+  // "ไม่ผ่าน" ต้องกรอกเหตุผล — เติมของเดิมไว้ให้ถ้าเคยบันทึก
+  $('#mWhy').classList.toggle('on', to === 'fail');
+  $('#mWarn').textContent = '';
+  if (to === 'fail') {
+    $('#mNote').value = it.note || '';
+    $('#mQuick').innerHTML = QUICK.map((r) => `<button type="button">${esc(r)}</button>`).join('');
+    setTimeout(() => $('#mNote').focus(), 30);
+  }
+  $('#modal').classList.add('on');
+});
+
+/* เหตุผลสำเร็จรูป — กดแล้วต่อท้ายในช่อง */
+const QUICK = ['ตาหลับ', 'ใส่แว่นกันแดด', 'มีคนอื่นติดมาในรูป', 'ไม่เห็นใบหน้า', 'รูปเบลอ/ไม่ชัด',
+  'หน้าเล็กเกินไป', 'ใส่หมวก/หน้ากากบังหน้า', 'รูปไม่เหมาะสม'];
+$('#mQuick').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const t = $('#mNote');
+  const cur = t.value.trim();
+  t.value = cur ? (cur.replace(/[·\s]+$/, '') + ' · ' + b.textContent) : b.textContent;
+  $('#mWarn').textContent = '';
+  t.focus();
+});
+
+function closeModal() {
+  pending = null;
+  $('#modal').classList.remove('on');
+  $('#mWhy').classList.remove('on');
+  $('#mNote').value = ''; $('#mWarn').textContent = '';
+}
+$('#mNo').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', (e) => { if (e.target === $('#modal')) $('#mNo').click(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { $('#mNo').click(); $('#lightbox').classList.remove('on'); }
+});
+
+$('#mYes').addEventListener('click', async () => {
+  if (!pending) return;
+  if (pending.bulk) return doPassPage();
+  if (pending.fix) return doFix();
+  const { id, to } = pending;
+  const note = $('#mNote').value.trim();
+  if (to === 'fail' && !note) {      // ไม่ผ่านต้องมีเหตุผลเสมอ
+    $('#mWarn').textContent = 'กรุณาระบุเหตุผลที่ไม่ผ่านก่อน';
+    $('#mNote').focus();
+    return;
+  }
+  closeModal();
+  try {
+    const d = await api('/admin/api/review', { method: 'POST', body: JSON.stringify({ id, verdict: to, note }) });
+    statChips(d.counts);
+    await reload(false, true);   // การ์ดเปลี่ยนหน้าตา (ผ่าน = ปุ่มหาย มีปุ่ม export แทน)
+  } catch (err) { alert('บันทึกไม่สำเร็จ: ' + err.message); }
+});
+
+/* ---------- ผ่านทั้งหมดในหน้านี้ ---------- */
+$('#passPage').addEventListener('click', () => {
+  // เฉพาะที่ยังไม่ตรวจ — แผ่นที่กด "ไม่ผ่าน" ไว้แล้วต้องไม่ถูกทับ (เหตุผลจะหาย)
+  const todo = state.items.filter((x) => !x.verdict);
+  const skip = state.items.length - todo.length;
+  if (!todo.length) return alert('หน้านี้ตรวจครบทุกแผ่นแล้ว');
+  pending = { bulk: todo.map((x) => x.id) };
+  $('#mTitle').textContent = `ผ่านทั้งหมดในหน้านี้ (${todo.length} รายการ)`;
+  $('#mDesc').textContent = 'บันทึกว่าตรวจผ่านทั้งหมด (ผ่านแล้วแก้กลับไม่ได้)'
+    + (skip ? ` — ข้าม ${skip} แผ่นที่ตรวจไปแล้ว` : '');
+  $('#mWho').innerHTML = todo.map((x) => esc(x.serial)).join(' · ');
+  $('#mWhy').classList.remove('on');
+  $('#mYes').textContent = 'ยืนยันผ่าน ' + todo.length + ' รายการ';
+  $('#mYes').className = 'btn primary';
+  $('#modal').classList.add('on');
+});
+
+async function doPassPage() {
+  const ids = pending.bulk;
+  closeModal();
+  $('#passPage').disabled = true;
+  try {
+    const d = await api('/admin/api/review-bulk', { method: 'POST', body: JSON.stringify({ ids, verdict: 'pass' }) });
+    statChips(d.counts);
+    await reload(false);
+  } catch (err) { alert('บันทึกไม่สำเร็จ: ' + err.message); }
+  $('#passPage').disabled = false;
+}
+
+/* ---------- ดาวน์โหลดไฟล์จาก API (รู้ว่าเสร็จเมื่อไหร่ แล้วค่อยรีเฟรชจำนวน export) ---------- */
+async function download(url, btn, busyText) {
+  const old = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = busyText || 'กำลังสร้าง…'; }
+  try {
+    const r = await fetch(withEvent(url));
+    if (r.status === 401) { showLogin(); throw new Error('หมดเวลาเข้าสู่ระบบ'); }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || ('HTTP ' + r.status)); }
+    const name = ((r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'EMS.pdf';
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return name;
+  } catch (err) { alert('Export ไม่สำเร็จ: ' + err.message); return null; }
+  finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+}
+
+/* ---------- ปุ่มบนการ์ด: export แผ่นเดียว / รูปใหม่จาก Drive ---------- */
+$('#grid').addEventListener('click', async (e) => {
+  const b = e.target.closest('.js-exp, .js-fixok, .js-fixno'); if (!b) return;
+  const id = +b.closest('.card').dataset.id;
+  const it = state.items.find((x) => x.id === id); if (!it) return;
+  if (b.classList.contains('js-exp')) {
+    if (await download('/admin/api/export/one?id=' + id, b, 'กำลังสร้าง PDF…')) await reload(false, true);
+    return;
+  }
+  const ok = b.classList.contains('js-fixok');
+  const recrop = it.fix_kind === 'recrop';
+  pending = { fix: ok ? 'ok' : 'no', id };
+  const name = [it.first_name, it.last_name].filter(Boolean).join(' ') || '(ไม่มีชื่อ)';
+  $('#mTitle').textContent = ok ? (recrop ? 'ใช้แบบครอปใหม่ และบันทึกว่าผ่าน' : 'ใช้รูปใหม่ และบันทึกว่าผ่าน')
+    : (recrop ? 'แบบครอปใหม่ยังไม่ผ่าน' : 'รูปใหม่ยังไม่ผ่าน');
+  $('#mDesc').textContent = ok
+    ? (recrop ? 'แผ่นนี้จะใช้แบบเห็นทั้งรูป' : 'รูปเดิมจะถูกเก็บสำรองไว้') + ' แผ่นนี้จะล็อกเป็น "ผ่าน" (แก้กลับไม่ได้) และพร้อม export'
+    : (recrop ? 'แบบครอปใหม่จะถูกตีกลับ' : 'รูปใหม่ไฟล์นี้จะถูกตีกลับ') + ' แผ่นยังเป็น "ไม่ผ่าน" รออัปโหลดไฟล์ใหม่ใน Drive แล้วกดดึงรูปอีกครั้ง';
+  $('#mWho').innerHTML = `<b>${esc(it.serial)}</b> — ${esc(name)}<br><span class="sub">รูปใหม่: ${esc(it.fix_name || '-')}</span>`;
+  $('#mWhy').classList.toggle('on', !ok);
+  $('#mWarn').textContent = '';
+  if (!ok) {
+    $('#mNote').value = it.note || '';
+    $('#mQuick').innerHTML = QUICK.map((r) => `<button type="button">${esc(r)}</button>`).join('');
+    setTimeout(() => $('#mNote').focus(), 30);
+  }
+  $('#mYes').textContent = ok ? 'ใช้รูปใหม่ · ผ่าน' : 'ยืนยันไม่ผ่าน';
+  $('#mYes').className = 'btn primary';
+  $('#modal').classList.add('on');
+});
+
+async function doFix() {
+  const { fix, id } = pending;
+  const note = $('#mNote').value.trim();
+  if (fix === 'no' && !note) {
+    $('#mWarn').textContent = 'กรุณาระบุเหตุผลที่รูปใหม่ยังไม่ผ่าน';
+    $('#mNote').focus();
+    return;
+  }
+  closeModal();
+  try {
+    const d = await api('/admin/api/fix/' + (fix === 'ok' ? 'approve' : 'reject'),
+      { method: 'POST', body: JSON.stringify({ id, note }) });
+    statChips(d.counts);
+    await reload(false, true);
+  } catch (err) { alert('บันทึกไม่สำเร็จ: ' + err.message); }
+}
+
+/* ---------- ดึงรูปใหม่จาก Google Drive ---------- */
+let jobWas = null, jobTimer = null;
+async function pollJob() {
+  clearTimeout(jobTimer);
+  let d;
+  try { d = await api('/admin/api/stats'); } catch { return; }
+  const j = d.job;
+  if (j.running) {
+    $('#jobbar').classList.remove('hide');
+    $('#jobText').textContent = `${j.running} ${j.done}/${j.total}${j.failed ? ` · ล้มเหลว ${j.failed}` : ''}`;
+    $('#jobProg').style.width = (j.total ? Math.round(j.done / j.total * 100) : 0) + '%';
+    $('#syncBtn').disabled = true;
+    jobWas = j.running;
+    jobTimer = setTimeout(pollJob, 1500);
+  } else {
+    $('#jobbar').classList.add('hide');
+    $('#syncBtn').disabled = false;
+    if (jobWas) {
+      const fails = (j.log || []).filter((l) => l.includes('❌'));
+      showSyncInfo(`<b>${esc(jobWas)} เสร็จแล้ว</b> — สำเร็จ ${j.done - j.failed} · ล้มเหลว ${j.failed}` +
+        (fails.length ? `<ul>${fails.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''));
+      jobWas = null;
+      reload(false, true);
+    }
+  }
+}
+function showSyncInfo(html) {
+  $('#syncInfo').innerHTML = `<button class="x" title="ปิด">×</button>${html}`;
+  $('#syncInfo').classList.remove('hide');
+}
+$('#syncInfo').addEventListener('click', (e) => { if (e.target.closest('.x')) $('#syncInfo').classList.add('hide'); });
+
+$('#syncBtn').addEventListener('click', async () => {
+  const b = $('#syncBtn');
+  b.disabled = true; b.textContent = 'กำลังอ่านโฟลเดอร์ Drive…';
+  try {
+    const d = await api('/admin/api/fix/sync', { method: 'POST' });
+    showSyncInfo(`Drive มี <b>${d.files}</b> ไฟล์ · ดึงใหม่ <b>${d.queued}</b> · ดึงไว้แล้ว ${d.done}` +
+      (d.skipped.length ? ` · ข้าม ${d.skipped.length}<ul>${d.skipped.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''));
+    jobWas = 'ดึงรูปใหม่จาก Drive';
+  } catch (err) { alert('ดึงรูปไม่สำเร็จ: ' + err.message); }
+  b.textContent = 'ดึงรูปใหม่จาก Drive';
+  pollJob();
+});
+
+/* ---------- Export PDF ทั้งหมด (ไฟล์ละ 20) ---------- */
+const KIND = { one: 'แผ่นเดียว', file: 'ไฟล์ละ 20', zip: 'ZIP' };
+// export = แผ่นที่ผ่านทั้งหมดเสมอ โหลดซ้ำกี่รอบก็ได้ ระบบนับครั้งไว้ต่อแผ่น (เจ้าของงานสั่ง 14 ก.ย.)
+let exp = { scope: 'all', race: '', plan: null };
+$('#exportBtn').addEventListener('click', () => {
+  exp.race = state.race;   // เปิดจากตัวกรองระยะไหน เริ่มที่ระยะนั้น
+  $('#expLast').textContent = '';
+  $('#expModal').classList.add('on');
+  loadPlan();
+});
+$('#expClose').addEventListener('click', () => { $('#expModal').classList.remove('on'); reload(false, true); });
+$('#expModal').addEventListener('click', (e) => { if (e.target === $('#expModal')) $('#expClose').click(); });
+$('#expRace').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  exp.race = b.dataset.r; loadPlan();
+});
+async function loadPlan() {
+  $('#expSum').textContent = 'กำลังคำนวณ…';
+  let d;
+  try { d = await api('/admin/api/export/plan?' + new URLSearchParams({ scope: exp.scope, race: exp.race })); }
+  catch (err) { $('#expSum').textContent = 'โหลดไม่สำเร็จ: ' + err.message; return; }
+  exp.plan = d;
+  const c = d.counts;
+  const passedAll = c.byRace.reduce((a, x) => a + x.passed, 0);
+  const rbtn = (r, label, n) => `<button data-r="${esc(r)}" class="${exp.race === r ? 'on' : ''}">${esc(label)} (${n})</button>`;
+  $('#expRace').innerHTML = rbtn('', 'ทุกระยะ', passedAll) +
+    c.byRace.filter((x) => x.passed).map((x) => rbtn(x.race, x.race, x.passed)).join('');
+  const bytes = d.files.reduce((a, f) => a + f.bytes, 0);
+  $('#expSum').innerHTML = d.sheets
+    ? `${exp.race ? `<b>${esc(exp.race)}</b> · ` : ''}<b>${d.sheets}</b> แผ่นที่ผ่าน → <b>${d.files.length}</b> ไฟล์ · รวมประมาณ ${mb(bytes)}` +
+      `<br><span class="sub">โหลดซ้ำได้ทุกไฟล์ ระบบนับว่าแต่ละแผ่นถูก export ไปแล้วกี่ครั้ง` +
+      ` · ยังไม่เคย export ${d.files.reduce((a, f) => a + f.n - f.exported, 0)} แผ่น</span>`
+    : 'ยังไม่มีแผ่นที่ผ่าน';
+  // แต่ละแผ่นในไฟล์อาจโหลดมาไม่เท่ากัน (มีแผ่นผ่านใหม่แทรกเข้ามา) → โชว์เป็นช่วง
+  const times = (f) => f.maxExp
+    ? ` · <span style="color:var(--green)">export แล้ว ${f.minExp === f.maxExp ? f.maxExp : f.minExp + '–' + f.maxExp} ครั้ง</span>`
+    : ' · <span style="color:var(--amber)">ยังไม่เคย export</span>';
+  // หัวข้อระยะคั่นก่อนไฟล์แรกของแต่ละระยะ
+  $('#expFiles').innerHTML = d.files.map((f, i) => (f.no === 1
+    ? `<div class="fgroup">${esc(f.race || '-')}<span>${(d.races.find((x) => x.race === f.race) || {}).sheets || 0} แผ่น · ${f.of} ไฟล์</span></div>` : '') + `
+    <div class="frow" data-i="${i}">
+      <span class="no">ไฟล์ ${f.no}/${f.of}</span>
+      <span class="rg">BIB ${esc(f.from)}–${esc(f.to)} · ${f.n} แผ่น · ${mb(f.bytes)}${times(f)}</span>
+      <button class="btn">โหลด PDF</button>
+    </div>`).join('');
+  $('#expFiles').classList.toggle('hide', !d.files.length);
+  $('#expZip').disabled = !d.files.length;
+  $('#expZip').textContent = d.files.length ? `โหลดทั้งหมดเป็น ZIP (${d.files.length} ไฟล์ · ~${mb(bytes)})` : 'โหลดทั้งหมดเป็น ZIP';
+  $('#expHist').innerHTML = d.history.length
+    ? `<h4>ประวัติการ export (กดไปแล้ว ${c.exportTimes} ครั้ง)</h4>` + d.history.map((h) =>
+      `<div>${esc(fmt(h.at))} · ${KIND[h.kind] || esc(h.kind)} · ${h.sheets} แผ่น` +
+      `${h.files > 1 ? ` / ${h.files} ไฟล์` : ''} · BIB ${esc(h.serial_from || '-')}${h.serial_to && h.serial_to !== h.serial_from ? '–' + esc(h.serial_to) : ''}` +
+      `${h.note ? ' · ' + esc(h.note) : ''}</div>`).join('')
+    : '';
+}
+
+$('#expFiles').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const f = exp.plan.files[+b.closest('.frow').dataset.i]; if (!f) return;
+  const q = new URLSearchParams({ ids: f.ids.join(','), no: f.no, of: f.of, scope: exp.scope });
+  const name = await download('/admin/api/export/file?' + q, b, 'กำลังสร้าง PDF…');
+  if (name) { $('#expLast').textContent = '✓ โหลดแล้ว: ' + name; loadPlan(); }
+});
+
+$('#expZip').addEventListener('click', () => {
+  if (!exp.plan || !exp.plan.files.length) return;
+  // ZIP ใหญ่ (หลักร้อย MB–GB) ให้เบราว์เซอร์โหลดเองแบบ stream ไม่ดึงเข้าหน่วยความจำ
+  location.href = withEvent('/admin/api/export/zip?' + new URLSearchParams({ scope: exp.scope, race: exp.race }));
+  $('#expLast').textContent = '⏳ กำลังส่ง ZIP — ระบบนับ export ทีละไฟล์ระหว่างโหลด ถ้ายกเลิกกลางทาง ไฟล์ที่ยังไม่ส่งจะไม่ถูกนับ';
+  setTimeout(loadPlan, 8000);
+});
+
+/* ---------- บันทึกการติดต่อ (แผ่นไม่ผ่าน) ---------- */
+function contactBox(it) {
+  return `
+      <div class="contact">
+        <div class="ch"><span>บันทึกการติดต่อ</span><span class="ct">${it.contact_at ? 'แก้ล่าสุด ' + esc(fmt(it.contact_at)) : ''}</span></div>
+        <textarea class="js-ctext" placeholder="เช่น โทรแล้ว รอส่งรูปใหม่ทาง Drive">${esc(it.contact_note || '')}</textarea>
+        <div class="cr"><button class="btn js-csave">บันทึก</button><span class="cs"></span></div>
+      </div>`;
+}
+$('#grid').addEventListener('click', async (e) => {
+  const b = e.target.closest('.js-csave'); if (!b) return;
+  const cardEl = b.closest('.card'), id = +cardEl.dataset.id;
+  const box = b.closest('.contact'), text = box.querySelector('.js-ctext').value.trim();
+  b.disabled = true; box.querySelector('.cs').textContent = 'กำลังบันทึก…';
+  try {
+    const d = await api('/admin/api/contact', { method: 'POST', body: JSON.stringify({ id, text }) });
+    const it = state.items.find((x) => x.id === id);
+    if (it) { it.contact_note = d.contact_note; it.contact_at = d.contact_at; }
+    box.querySelector('.ct').textContent = d.contact_at ? 'แก้ล่าสุด ' + fmt(d.contact_at) : '';
+    box.querySelector('.cs').textContent = text ? '✓ บันทึกแล้ว' : '✓ ลบบันทึกแล้ว';
+  } catch (err) { box.querySelector('.cs').textContent = ''; alert('บันทึกไม่สำเร็จ: ' + err.message); }
+  b.disabled = false;
+});
+
+/* ---------- start ---------- */
+fetch('/admin/api/me').then(async (r) => {
+  if (!r.ok) return showLogin();
+  const me = await r.json().catch(() => ({}));
+  if (me.event === 'VR') { LOCKED = true; G = 'VR'; }
+  paintGroup(); showApp(); reload(true);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "stamp-sheets",
+  "version": "1.0.0",
+  "description": "Personalised photo stamp sheets for every runner in an event: import, smart crop, render, review, print-ready PDF",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "assets": "python3 tools/make_demo_assets.py",
+    "sample": "node stamp.js samples/r1.jpg sample.jpg 10201 auto 10K"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "sharp": "^0.35.3"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

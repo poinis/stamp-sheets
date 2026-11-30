@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stamp Sheets — รูปนักวิ่ง</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171b21; --panel2:#1e232b; --line:#2a3038;
+    --text:#e8ecf1; --muted:#98a2b0; --red:#ec212a; --green:#2fbf71; --blue:#3aa0ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:0 20px}
+  [hidden]{display:none!important}
+  button{font:inherit;cursor:pointer}
+
+  /* login */
+  .login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:360px}
+  .card h1{margin:0 0 4px;font-size:20px}
+  .card h1 span{color:var(--red)}
+  .card p{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .card input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--text);
+    padding:11px 12px;font:inherit;outline:0;margin-bottom:12px}
+  .card input:focus{border-color:var(--blue)}
+  .err{color:#ff6b6b;font-size:14px;min-height:21px;margin:-4px 0 8px}
+
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 15px;font-size:14px;white-space:nowrap}
+  .btn:hover{border-color:#3a424d}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.wide{width:100%;padding:11px}
+  .btn:disabled{opacity:.55;cursor:default}
+
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(15,18,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:18px}
+  .brand span{color:var(--red)}
+  .grow{flex:1}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--muted)}
+  .chip b{color:var(--text);font-weight:600}
+  .tools{display:flex;gap:10px;align-items:center;padding:0 0 14px;flex-wrap:wrap}
+  .seg{display:flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{background:none;border:0;color:var(--muted);padding:9px 14px;font-size:14px}
+  .seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 -2px 0 var(--red)}
+  .seg button small{opacity:.75;margin-left:4px}
+  input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--text);
+    padding:9px 12px;font:inherit;font-size:14px;outline:0;width:170px}
+  input[type=search]:focus{border-color:var(--blue)}
+  .note{color:var(--muted);font-size:13px;padding:0 0 12px}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;padding:6px 0 30px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .item .ph{aspect-ratio:780/708;background:#0b0d10;display:grid;place-items:center;cursor:zoom-in;overflow:hidden}
+  .item img{width:100%;height:100%;object-fit:contain;display:block}
+  .item .meta{display:flex;align-items:center;gap:8px;padding:8px 10px}
+  .item .bib{font-weight:600;font-size:15px}
+  .item .race{color:var(--muted);font-size:12px}
+  .item .dl{margin-left:auto;color:var(--blue);text-decoration:none;font-size:13px}
+  .item .dl:hover{text-decoration:underline}
+  .empty{color:var(--muted);text-align:center;padding:60px 0}
+  .more{display:flex;justify-content:center;padding:0 0 40px}
+
+  /* lightbox */
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px}
+  .lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:8px;background:#000}
+  .lb .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .lb .t{font-weight:600;font-size:17px}
+
+  @media (max-width:640px){
+    .wrap{padding:0 14px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+    input[type=search]{width:100%}
+    .tools .btn.primary{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="login" id="loginView" hidden>
+  <form class="card" id="loginForm">
+    <h1>Stamp <span>Sheets</span></h1>
+    <p>รูปนักวิ่งทั้งหมด · ใส่รหัสผ่านเพื่อดูและดาวน์โหลด</p>
+    <input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn primary wide" id="loginBtn">เข้าสู่ระบบ</button>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <header>
+    <div class="wrap">
+      <div class="bar">
+        <div class="brand">Stamp <span>Sheets</span> · รูปนักวิ่ง</div>
+        <div class="chip">ทั้งหมด <b id="total">–</b> รูป</div>
+        <div class="grow"></div>
+        <button class="btn" id="logout">ออกจากระบบ</button>
+      </div>
+      <div class="tools">
+        <div class="seg" id="races"></div>
+        <input type="search" id="q" placeholder="ค้นหาเลข BIB / ชื่อบนบิบ">
+        <div class="grow"></div>
+        <button class="btn primary" id="zipBtn">ดาวน์โหลดทั้งหมด (ZIP)</button>
+      </div>
+      <div class="note" id="note">ไฟล์ชื่อ <b>เลขบิบ.png</b> (กลุ่ม Influencer ใช้ <b>EMS ชื่อบนบิบ.png</b>) · รูปเดียวกับที่อยู่บนแสตมป์ ขยาย 2 เท่า · ZIP รวมทุกรูป (ไฟล์ใหญ่ ใช้เวลาโหลดสักพัก)</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>ไม่พบ BIB ที่ค้นหา</div>
+    <div class="more"><button class="btn" id="moreBtn" hidden>แสดงเพิ่ม</button></div>
+  </main>
+</div>
+
+<div class="lb" id="lb" hidden>
+  <img id="lbImg" alt="">
+  <div class="row">
+    <span class="t" id="lbTitle"></span>
+    <a class="btn primary" id="lbDl" href="#">ดาวน์โหลด PNG</a>
+    <button class="btn" id="lbClose">ปิด</button>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+// หน้าเดียวใช้ 2 ลิงก์: /bib (นักวิ่งทั่วไป) · /influ (กลุ่มอินฟลู)
+const GAL = ['bib', 'influ', 'pack'];   // ทุกลิงก์กลุ่มใช้หน้านี้ร่วมกัน ดูจาก path แรก
+const SEG = (location.pathname.split('/')[1] || '').toLowerCase();
+const BASE = '/' + (GAL.includes(SEG) ? SEG : 'bib') + '/api';
+const PAGE = 120;
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ORDER = ['Influencer', '10K', '10K (Team)', '5K', '2.5K'];
+let all = [], shown = [], race = '', limit = PAGE;
+
+async function api(path, opt) {
+  const r = await fetch(path, opt);
+  if (r.status === 401) { showLogin(); throw new Error('unauthorized'); }
+  return r;
+}
+function showLogin() { $('#appView').hidden = true; $('#loginView').hidden = false; $('#pw').focus(); }
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#loginBtn').disabled = true; $('#loginErr').textContent = '';
+  try {
+    const r = await fetch(BASE + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: $('#pw').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { $('#loginErr').textContent = d.error || 'เข้าสู่ระบบไม่ได้'; return; }
+    $('#pw').value = '';
+    await load();
+  } finally { $('#loginBtn').disabled = false; }
+});
+$('#logout').addEventListener('click', async () => { await fetch(BASE + '/logout', { method: 'POST' }); showLogin(); });
+
+async function load() {
+  const d = await (await api(BASE + '/list')).json();
+  all = d.rows.map(([serial, r, file, v]) => ({ serial, race: r, file: file || serial + '.png', v: v || '' }));
+  $('#total').textContent = d.total.toLocaleString('th-TH');
+  if (d.title) { document.title = 'Stamp Sheets — ' + d.title; $('.brand').innerHTML = 'Stamp <span>Sheets</span> · ' + d.title; }
+  $('#zipBtn').textContent = `ดาวน์โหลดทั้งหมด (ZIP · ${d.total.toLocaleString('th-TH')} รูป)`;
+  $('#loginView').hidden = true; $('#appView').hidden = false;
+  drawRaces(); apply();
+}
+function drawRaces() {
+  const cnt = {};
+  for (const r of all) cnt[r.race] = (cnt[r.race] || 0) + 1;
+  const races = Object.keys(cnt).sort((a, b) => (ORDER.indexOf(a) + 99 * (ORDER.indexOf(a) < 0)) - (ORDER.indexOf(b) + 99 * (ORDER.indexOf(b) < 0)));
+  const btn = (v, label, n) => `<button data-r="${v}" class="${v === race ? 'on' : ''}">${label}<small>${n.toLocaleString('th-TH')}</small></button>`;
+  $('#races').innerHTML = btn('', 'ทั้งหมด', all.length) + races.map((r) => btn(r, r, cnt[r])).join('');
+}
+$('#races').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  race = b.dataset.r; limit = PAGE; drawRaces(); apply();
+});
+let qt;
+$('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { limit = PAGE; apply(); }, 150); });
+
+function apply() {
+  const raw = $('#q').value.trim().toLowerCase(), q = raw.replace(/\D/g, '');
+  shown = all.filter((r) => (!race || r.race === race) && (!raw || (q && r.serial.startsWith(q)) || r.file.toLowerCase().includes(raw)));
+  draw();
+}
+function draw() {
+  const list = shown.slice(0, limit);
+  $('#grid').innerHTML = list.map((r) => `
+    <div class="item">
+      <div class="ph" data-s="${r.serial}" data-f="${esc(r.file)}"><img loading="lazy" src="${BASE}/thumb/${r.serial}.jpg" alt="${r.serial}"></div>
+      <div class="meta"><span class="bib">${esc(r.file.replace(/\.png$/, ''))}</span><span class="race">${r.race}${r.v === 'pass' ? '' : r.v === 'fail' ? ' · ไม่ผ่าน' : ' · ยังไม่ตรวจ'}</span>
+        <a class="dl" href="${BASE}/png/${r.serial}.png" download="${esc(r.file)}">PNG</a></div>
+    </div>`).join('');
+  $('#empty').hidden = shown.length > 0;
+  $('#moreBtn').hidden = shown.length <= limit;
+  $('#moreBtn').textContent = `แสดงเพิ่ม (เหลือ ${(shown.length - limit).toLocaleString('th-TH')})`;
+}
+$('#moreBtn').addEventListener('click', () => { limit += PAGE; draw(); });
+// เลื่อนใกล้ล่างสุดแล้วโหลดเพิ่มเอง
+new IntersectionObserver((es) => { if (es[0].isIntersecting && !$('#moreBtn').hidden) { limit += PAGE; draw(); } },
+  { rootMargin: '600px' }).observe($('#moreBtn'));
+
+$('#grid').addEventListener('click', (e) => {
+  const ph = e.target.closest('.ph'); if (!ph) return;
+  const s = ph.dataset.s;
+  $('#lbImg').src = `${BASE}/png/${s}.png`;
+  $('#lbTitle').textContent = ph.dataset.f;
+  $('#lbDl').href = `${BASE}/png/${s}.png`; $('#lbDl').setAttribute('download', ph.dataset.f);
+  $('#lb').hidden = false;
+});
+const closeLb = () => { $('#lb').hidden = true; $('#lbImg').removeAttribute('src'); };
+$('#lbClose').addEventListener('click', closeLb);
+$('#lb').addEventListener('click', (e) => { if (e.target.id === 'lb') closeLb(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLb(); });
+
+$('#zipBtn').addEventListener('click', () => {
+  // ไฟล์ใหญ่ (หลัก GB) ให้เบราว์เซอร์โหลดเองแบบ stream
+  location.href = BASE + '/zip';
+  $('#note').textContent = '⏳ เริ่มดาวน์โหลด ZIP แล้ว — ไฟล์ใหญ่ ดูความคืบหน้าในแถบดาวน์โหลดของเบราว์เซอร์';
+});
+
+load().catch(() => {});
+</script>
+</body>
+</html>

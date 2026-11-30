@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stamp Sheets · ทำแผ่นเอง</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1020;--panel:#141a2e;--panel2:#1c2440;--line:#27304d;--text:#e8ecf1;--muted:#93a4cc;--red:#ec212a;--blue:#3b82f6;--green:#22c55e;--amber:#f59e0b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font:400 14px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif}
+  .hide{display:none!important}
+  a{color:var(--blue)}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 14px;font-size:14px}
+  .btn:hover{border-color:#3d4a73}.btn:disabled{opacity:.5;cursor:default}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.sm{padding:5px 10px;font-size:13px;border-radius:7px}
+  .btn.ghost{background:none;color:var(--muted)}
+  input[type=text],input[type=number],input[type=search],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;font:inherit;font-size:14px;outline:0;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+  .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{background:none;border:0;color:var(--muted);padding:8px 14px;font-size:14px}
+  .seg button.on{background:var(--panel2);color:var(--text);font-weight:600}
+  .sub{color:var(--muted);font-size:12.5px}
+  header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:12px 18px}
+  .brand{font-weight:700;font-size:18px}.brand span{color:var(--red)}
+  .grow{flex:1}
+  main{display:grid;grid-template-columns:360px minmax(0,1fr) 320px;gap:16px;padding:16px 18px 60px;align-items:start}
+  @media (max-width:1180px){main{grid-template-columns:340px minmax(0,1fr)}.gallery{grid-column:1/-1}}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  .sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+  .sec:last-child{border-bottom:0}
+  .sec h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sec h3 .n{background:var(--panel2);color:var(--text);border-radius:999px;padding:0 8px;font-size:12px}
+  .drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);cursor:pointer}
+  .drop.over{border-color:var(--blue);color:var(--text);background:rgba(59,130,246,.08)}
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#000;border:2px solid transparent;cursor:pointer}
+  .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .th.on{border-color:var(--blue)}
+  .th .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:6px;width:20px;height:20px;font-size:12px;line-height:20px;padding:0}
+  .cells{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  .cell{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  .cell.on{border-color:var(--blue)}
+  .cell canvas{width:100%;border-radius:6px;background:#222;display:block}
+  .cell .row{display:flex;gap:6px;align-items:center}
+  .cell select{padding:6px 8px;font-size:13px;flex:1;min-width:0}
+  .cell .tag{font-size:12px;color:var(--muted)}
+  .opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  label.rad{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px}
+  .sw{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid rgba(255,255,255,.2)}
+  input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-radius:6px;background:none;padding:0;cursor:pointer}
+  .themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .theme{border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--bg)}
+  .theme.on{border-color:var(--blue)}
+  .theme img{width:100%;aspect-ratio:1748/2481;object-fit:cover;display:block;background:#555}
+  .theme .t{padding:6px 8px}.theme b{font-size:13px;display:block;line-height:1.3}.theme .sub{font-size:11.5px;display:block}
+  .theme .tags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+  .tag2{background:var(--panel2);border-radius:5px;padding:0 6px;font-size:11px;color:var(--muted)}
+  .tag2.gold{color:#fcd34d}.tag2.warn{color:#fca5a5}
+  .preview{position:sticky;top:70px}
+  .pv{position:relative;background:#fff;border-radius:12px;overflow:hidden;aspect-ratio:1748/2481;max-height:calc(100vh - 150px);margin:0 auto}
+  .pv img{width:100%;height:100%;object-fit:contain;display:block}
+  .pv img:not([src]){visibility:hidden}
+  .pv .wait{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,16,32,.35);color:#fff;font-weight:600}
+  .pv .msg{position:absolute;inset:0;display:grid;place-items:center;color:#334;text-align:center;padding:30px;font-size:16px}
+  .pv .err{position:absolute;left:0;right:0;bottom:0;background:var(--red);color:#fff;padding:8px 12px;font-size:13px}
+  .pvbar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .savebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .savebox input{flex:1;min-width:160px}
+  .editing{background:rgba(245,158,11,.12);border:1px solid var(--amber);border-radius:10px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin-bottom:10px}
+  .glist{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 170px);overflow:auto;padding-right:2px}
+  .g{display:grid;grid-template-columns:auto 72px 1fr;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .g img{width:72px;aspect-ratio:1748/2481;object-fit:cover;border-radius:6px;background:#fff;cursor:zoom-in}
+  .g .t b{display:block;font-size:14px}
+  .g .acts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:50;padding:16px;overflow:auto}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:96vw;max-height:96vh;overflow:auto}
+  .box h3{margin-bottom:10px;font-size:16px;display:flex;align-items:center;gap:10px}
+  .crop{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .crop canvas{border-radius:10px;touch-action:none;cursor:grab;max-width:92vw;max-height:70vh}
+  .crop canvas:active{cursor:grabbing}
+  .crop .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%}
+  .crop input[type=range]{width:220px}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;z-index:60;cursor:zoom-out}
+  .lb img{max-width:96vw;max-height:96vh;border-radius:8px;background:#fff}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;z-index:70;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .login form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;width:100%;max-width:360px}
+  .login h1{font-size:20px;margin-bottom:4px}.login h1 span{color:var(--red)}
+  .login p{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .login input{margin-bottom:10px}.login .btn{width:100%}
+  .err{color:#fca5a5;font-size:13px;margin-top:8px;min-height:18px}
+  /* จัดการธีม */
+  .mgr{width:min(1100px,96vw)}
+  .trow{display:grid;grid-template-columns:90px 1fr;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+  .trow img{width:90px;aspect-ratio:1748/2481;object-fit:cover;border-radius:6px;background:#555}
+  .trow .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:center}
+  .trow .f label{font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
+  .trow .f input[type=text],.trow .f input[type=number]{padding:6px 8px;font-size:13px}
+  .trow textarea{font:12px/1.4 ui-monospace,monospace;min-height:52px;padding:6px 8px}
+  .trow .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .trow.off{opacity:.55}
+</style>
+</head>
+<body>
+
+
+<div id="app" class="hide">
+<header><div class="bar">
+  <div class="brand">Stamp<span>Sheets</span> <span class="sub">· ทำแผ่นเอง</span></div>
+  <div class="grow"></div>
+  <span class="sub">ตัวอย่างบนจอเป็นแบบย่อ · PDF ที่เซฟใช้ความละเอียดพิมพ์จริง</span>
+  <a class="btn sm ghost" href="/demo/admin" title="จัดการธีม/กระดาษ (ต้องใช้รหัสแอดมิน)">⚙ จัดการธีม</a>
+</div></header>
+
+<main>
+  <div class="panel" id="ctl">
+    <div class="sec">
+      <h3>1 · รูปถ่าย <span class="n" id="nPhotos">0</span></h3>
+      <div class="drop" id="drop">ลากรูปมาวาง หรือ <u>กดเลือกไฟล์</u> (ได้หลายรูป)<br><span class="sub">JPG/PNG/HEIC จากมือถือก็ได้ · หมุนรูปให้ตรงเอง</span></div>
+      <input type="file" id="file" accept="image/*" multiple class="hide">
+      <div class="thumbs" id="thumbs"></div>
+      <div class="sub" id="upMsg" style="margin-top:6px"></div>
+    </div>
+
+    <div class="sec">
+      <h3>2 · ธีม / กระดาษ</h3>
+      <div class="themes" id="themes"></div>
+      <div class="opts" id="bandRow" style="margin-top:10px">
+        <span class="sub">แถบข้างดวง:</span>
+        <select id="bandSel" style="width:auto;min-width:200px;padding:6px 10px"></select>
+        <img id="bandImg" alt="" style="height:40px;border-radius:4px;background:#555" class="hide">
+      </div>
+      <div class="sub" style="margin-top:4px">กระดาษจริงพิมพ์แถบทองมาแล้ว — เลือกแถบเพื่อดูภาพรวมในเดโม · อัปโหลดลายแถบเพิ่มได้ที่หลังบ้าน</div>
+    </div>
+
+    <div class="sec">
+      <h3>3 · เลย์เอาต์</h3>
+      <div class="opts">
+        <div class="seg" id="layoutSeg"></div>
+        <label class="rad"><input type="checkbox" id="sameAll" checked> ใช้รูปเดียวกันทุกช่อง</label>
+      </div>
+      <div class="sub" style="margin-top:6px" id="layoutHint"></div>
+    </div>
+
+    <div class="sec">
+      <h3>4 · ช่องแสตมป์ <span class="sub">กด "จัดกรอบ" เพื่อเลื่อน/ซูมรูปในดวง</span></h3>
+      <div class="cells" id="cells"></div>
+    </div>
+
+    <div class="sec">
+      <h3>5 · ตัวหนังสือใต้แผ่น</h3>
+      <input type="text" id="text" placeholder="พิมพ์อะไรจะขึ้นตามนั้น เช่น EMS11810TH" maxlength="40">
+      <div class="sub" style="margin:6px 0 10px">พิมพ์ตามที่อยากให้ขึ้นบนแผ่นได้เลย — ระบบไม่เติม EMS/TH ให้ · ไม่พิมพ์ = ไม่มีตัวหนังสือ · ยาวเกินขอบจะย่อให้เอง</div>
+      <div class="opts" id="colorOpts">
+        <label class="rad"><input type="radio" name="color" value="10K" checked><span class="sw" style="background:#ec212a"></span> แดง</label>
+        <label class="rad"><input type="radio" name="color" value="5K"><span class="sw" style="background:#002169"></span> น้ำเงิน</label>
+        <label class="rad"><input type="radio" name="color" value="2.5K"><span class="sw" style="background:#606161"></span> เทา</label>
+        <label class="rad"><input type="radio" name="color" value="custom"> กำหนดเอง <input type="color" id="colorPick" value="#1a7f3c"></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="editing hide" id="editing">กำลังแก้ไขแผ่น <b id="editLabel"></b> <button class="btn sm" id="editCancel">ยกเลิกการแก้ไข</button></div>
+    <div class="pv" id="pv">
+      <img id="pvImg" alt="">
+      <div class="msg" id="pvMsg">เลือกรูปและพิมพ์ตัวหนังสือ แล้วตัวอย่างจะขึ้นที่นี่</div>
+      <div class="wait hide" id="pvWait">กำลังเรนเดอร์…</div>
+      <div class="err hide" id="pvErr"></div>
+    </div>
+    <div class="pvbar">
+      <div class="savebox" style="flex:1">
+        <input type="text" id="label" placeholder="ชื่อแผ่น (ไม่ใส่ = ใช้ตัวหนังสือ)" maxlength="80">
+        <button class="btn primary" id="saveBtn">เซฟแผ่นนี้</button>
+        <button class="btn hide" id="saveNewBtn">เซฟเป็นแผ่นใหม่</button>
+      </div>
+      <button class="btn sm" id="pvZoom">🔍 ซูม</button>
+    </div>
+    <div class="sub" style="margin-top:8px">เซฟแล้วไปอยู่ "แผ่นที่เซฟไว้" ทางขวา — ติ๊กหลายแผ่นแล้วโหลดเป็น PDF ไฟล์เดียวได้</div>
+  </div>
+
+  <div class="panel gallery">
+    <div class="sec">
+      <h3>แผ่นที่เซฟไว้ <span class="n" id="nSheets">0</span></h3>
+      <div class="opts">
+        <label class="rad"><input type="checkbox" id="selAll"> เลือกทั้งหมด</label>
+        <button class="btn sm blue" id="pdfSel" disabled>โหลด PDF ที่เลือก</button>
+      </div>
+    </div>
+    <div class="sec"><div class="glist" id="glist"><div class="sub">ยังไม่มีแผ่นที่เซฟ</div></div></div>
+  </div>
+</main>
+</div>
+
+<!-- จัดกรอบ -->
+<div class="modal hide" id="cropModal"><div class="box crop">
+  <h3 id="cropTitle">จัดกรอบรูปในดวง</h3>
+  <canvas id="cropCv" width="560" height="508"></canvas>
+  <div class="ctl">
+    <span class="sub">ซูม</span><input type="range" id="zoom" min="0" max="100" value="0">
+    <label class="rad"><input type="checkbox" id="containChk"> เห็นทั้งรูป (ขอบข้างเบลอ)</label>
+  </div>
+  <div class="sub">ลากเพื่อเลื่อนรูป · ล้อเมาส์เพื่อซูม · กรอบขาว = พื้นที่ที่จะพิมพ์ในดวง</div>
+  <div class="ctl">
+    <button class="btn" id="cropReset">รีเซ็ต (กลางภาพ)</button>
+    <button class="btn" id="cropCancel">ยกเลิก</button>
+    <button class="btn primary" id="cropOk">ใช้กรอบนี้</button>
+  </div>
+</div></div>
+
+
+<div class="lb hide" id="lb"><img id="lbImg" alt=""></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const state = { photos: [], themes: [], bands: [], sheets: [], theme: 'print', layout: 'grid', sameAll: true, text: '', colorKey: '10K', band: 'none', cells: [], editId: null, focusCell: 0 };
+const imgCache = new Map();
+const loadImg = (id) => { if (!imgCache.has(id)) imgCache.set(id, new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = '/demo/api/photo/' + id; })); return imgCache.get(id); };
+let toastT;
+function toast(msg) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+
+/* ---------- api (หน้านี้เปิดสาธารณะ ไม่ต้องล็อกอิน) ---------- */
+async function api(path, opt) {
+  const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opt));
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+
+/* ---------- ธีม / เรขาคณิตดวง ---------- */
+const curTheme = () => state.themes.find((t) => t.id === state.theme) || state.themes[0];
+const layoutsOf = (t) => Object.keys(t.layouts);
+const geom = () => curTheme().layouts[state.layout] || Object.values(curTheme().layouts)[0];
+const aspectOf = (i) => { const g = geom()[i] || geom()[0]; return g.w / g.h; };
+const LAYOUT_NAME = { grid: '4 ดวง', tall: '2 ดวงสูง', custom: 'ตามกระดาษ' };
+const CELL_NAMES = { grid: ['บนซ้าย', 'บนขวา', 'ล่างซ้าย', 'ล่างขวา'], tall: ['ซ้าย', 'ขวา'] };
+const cellName = (i) => {
+  if (CELL_NAMES[state.layout]) return CELL_NAMES[state.layout][i];
+  const g = geom(), big = g.reduce((m, c, k) => (c.w * c.h > g[m].w * g[m].h ? k : m), 0);
+  if (i === big) return 'ดวงใหญ่';
+  const small = g.map((c, k) => k).filter((k) => k !== big).sort((a, b) => g[a].y - g[b].y || g[a].x - g[b].x);
+  return 'ดวงเล็ก ' + (small.indexOf(i) + 1) + (small.length === 2 ? (small.indexOf(i) === 0 ? ' (บน)' : ' (ล่าง)') : '');
+};
+function drawThemes() {
+  const on = state.themes.filter((t) => t.enabled);
+  $('#themes').innerHTML = on.map((t) => `<div class="theme ${t.id === state.theme ? 'on' : ''}" data-t="${t.id}">
+    <img src="/demo/api/theme/thumb/${t.id}?v=${encodeURIComponent(t.updated_at)}" alt="" loading="lazy">
+    <div class="t"><b>${esc(t.name)}</b><span class="sub">${esc(t.descr)}</span>
+      <div class="tags">${t.cells ? `<span class="tag2">${t.cells.length} ดวง</span>` : '<span class="tag2">4 ดวง / 2 สูง</span>'}${t.gold ? '<span class="tag2 gold">แถบทอง · ไม่ใช่สำหรับพิมพ์</span>' : ''}</div></div></div>`).join('');
+}
+$('#themes').addEventListener('click', (e) => { const t = e.target.closest('[data-t]'); if (!t || t.dataset.t === state.theme) return; setTheme(t.dataset.t); });
+function drawBands() {
+  const t = curTheme(), off = !!t.cells || t.gold;
+  $('#bandRow').classList.toggle('hide', off);
+  if (off) return;
+  $('#bandSel').innerHTML = ['<option value="none">ไม่มี (ขาว = ปล่อยให้แถบทองของกระดาษ)</option>'].concat(state.bands.map((b) => `<option value="${b.id}" ${b.id === state.band ? 'selected' : ''}>${esc(b.name)}</option>`)).join('');
+  const b = state.bands.find((x) => x.id === state.band);
+  $('#bandImg').classList.toggle('hide', !b); if (b) $('#bandImg').src = '/demo/api/band/thumb/' + b.id;
+}
+$('#bandSel').addEventListener('change', (e) => { state.band = e.target.value; drawBands(); schedule(); });
+function setTheme(id) {
+  state.theme = id; state.band = curTheme().band || 'none'; drawBands();
+  const ls = layoutsOf(curTheme());
+  if (!ls.includes(state.layout)) state.layout = ls[0];
+  drawThemes(); drawLayout(); initCells(); drawCells(); schedule();
+}
+function drawLayout() {
+  const t = curTheme(), ls = layoutsOf(t);
+  $('#layoutSeg').innerHTML = ls.map((l) => `<button data-l="${l}" class="${l === state.layout ? 'on' : ''}">${l === 'custom' ? `${t.layouts.custom.length} ดวง (ตามกระดาษ)` : LAYOUT_NAME[l]}</button>`).join('');
+  $('#layoutHint').textContent = state.layout === 'tall' ? '2 ดวงสูง: รูปใหญ่ แต่รอยปะพาดกลางดวงที่ 50% — ในหน้าจัดกรอบมีเส้นแดงบอกตำแหน่ง ให้หลบหน้า'
+    : state.layout === 'grid' ? '4 ดวง: รอยปะอยู่ระหว่างดวง ไม่พาดหน้า (แนะนำ)' : 'กระดาษแบบนี้มีดวงขนาดต่างกัน — จัดกรอบแยกทีละช่องได้';
+}
+$('#layoutSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === state.layout) return; state.layout = b.dataset.l; drawLayout(); initCells(); drawCells(); schedule(); });
+
+/* ---------- รูป ---------- */
+const photoOf = (id) => state.photos.find((p) => p.id === id);
+function defaultCrop(p, R) {
+  let w = 1, h = p.w / (R * p.h);
+  if (h > 1) { h = 1; w = R * p.h / p.w; }
+  return [+((1 - w) / 2).toFixed(5), +((1 - h) * 0.3).toFixed(5), +w.toFixed(5), +h.toFixed(5)];
+}
+function drawThumbs() {
+  $('#nPhotos').textContent = state.photos.length;
+  const used = new Set(state.cells.map((c) => c.photo));
+  $('#thumbs').innerHTML = state.photos.map((p) => `<div class="th ${used.has(p.id) ? 'on' : ''}" data-id="${p.id}" title="${esc(p.name)} · ${p.w}×${p.h} · กดเพื่อใช้กับช่องที่เลือก">
+      <img src="/demo/api/photo/${p.id}?t=1" alt=""><button class="x" data-del="${p.id}" title="ลบรูปนี้">✕</button></div>`).join('');
+}
+$('#thumbs').addEventListener('click', async (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    e.stopPropagation(); const id = del.dataset.del;
+    if (!confirm('ลบรูปนี้ออกจากคลัง?')) return;
+    await api('/demo/api/photo/delete', { method: 'POST', body: JSON.stringify({ id }) });
+    state.photos = state.photos.filter((p) => p.id !== id);
+    state.cells.forEach((c) => { if (c.photo === id) { c.photo = null; c.crop = null; } });
+    drawThumbs(); drawCells(); schedule(); return;
+  }
+  const th = e.target.closest('.th'); if (th) assignPhoto(th.dataset.id, state.focusCell);
+});
+function assignPhoto(id, idx) {
+  const p = photoOf(id); if (!p) return;
+  const set = (c, i) => { c.photo = id; c.crop = defaultCrop(p, aspectOf(i)); c.contain = false; };
+  if (state.sameAll) state.cells.forEach(set); else set(state.cells[idx], idx);
+  drawThumbs(); drawCells(); schedule();
+}
+async function uploadFiles(files) {
+  const list = [...files].filter((f) => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
+  let n = 0;
+  for (const f of list) {
+    $('#upMsg').textContent = `กำลังอัปโหลด ${++n}/${list.length} — ${f.name}`;
+    try {
+      const r = await fetch('/demo/api/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      state.photos.unshift(j);
+      const empty = state.cells.findIndex((c) => !c.photo);
+      if (empty >= 0) assignPhoto(j.id, empty);
+    } catch (err) { toast('อัปโหลด ' + f.name + ' ไม่สำเร็จ: ' + err.message); }
+  }
+  $('#upMsg').textContent = ''; drawThumbs(); drawCells();
+}
+$('#drop').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', (e) => { uploadFiles(e.target.files); e.target.value = ''; });
+['dragenter', 'dragover'].forEach((ev) => $('#drop').addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => $('#drop').addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.remove('over'); }));
+$('#drop').addEventListener('drop', (e) => uploadFiles(e.dataTransfer.files));
+document.addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) uploadFiles(fs); });
+
+/* ---------- ช่อง ---------- */
+function initCells() {
+  const n = geom().length, old = state.cells;
+  state.cells = Array.from({ length: n }, (_, i) => {
+    const src = old[i] || old[0] || { photo: null, contain: false }, p = src.photo && photoOf(src.photo);
+    return { photo: p ? src.photo : null, crop: p ? defaultCrop(p, aspectOf(i)) : null, contain: !!src.contain };
+  });
+  if (state.focusCell >= n) state.focusCell = 0;
+}
+$('#sameAll').addEventListener('change', (e) => {
+  state.sameAll = e.target.checked;
+  if (state.sameAll && state.cells[0].photo) assignPhoto(state.cells[0].photo, 0); else drawCells();
+});
+function drawCells() {
+  const box = $('#cells'), n = state.cells.length;
+  box.style.gridTemplateColumns = n === 1 ? '1fr' : '1fr 1fr';
+  box.innerHTML = state.cells.map((c, i) => {
+    const p = c.photo && photoOf(c.photo), R = aspectOf(i);
+    const opts = ['<option value="">— เลือกรูป —</option>'].concat(state.photos.map((x) => `<option value="${x.id}" ${x.id === c.photo ? 'selected' : ''}>${esc(x.name)}</option>`)).join('');
+    return `<div class="cell ${i === state.focusCell ? 'on' : ''}" data-i="${i}">
+      <canvas width="180" height="${Math.round(180 / R)}"></canvas>
+      <div class="tag">ช่อง ${i + 1} · ${cellName(i)}${c.contain ? ' · เห็นทั้งรูป' : ''}${p ? ' · <span class="sub">ดับเบิลคลิกรูปเพื่อจัดกรอบ</span>' : ''}</div>
+      <div class="row"><select data-pick="${i}">${opts}</select><button class="btn sm" data-crop="${i}" ${p ? '' : 'disabled'}>จัดกรอบ</button></div>
+    </div>`;
+  }).join('');
+  state.cells.forEach(async (c, i) => {
+    const cv = box.querySelector(`.cell[data-i="${i}"] canvas`);
+    if (!c.photo) { const g = cv.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#777'; g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText('ยังไม่มีรูป', cv.width / 2, cv.height / 2); return; }
+    try { paintCrop(cv, await loadImg(c.photo), c.crop, c.contain); } catch {}
+  });
+}
+function paintCrop(cv, im, crop, contain) {
+  const g = cv.getContext('2d'), W = im.naturalWidth, H = im.naturalHeight, [x, y, w, h] = crop || [0, 0, 1, 1];
+  g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+  if (contain) {
+    g.filter = 'blur(6px)'; g.drawImage(im, x * W, y * H, w * W, h * H, -6, -6, cv.width + 12, cv.height + 12); g.filter = 'none';
+    const s = Math.min(cv.width / (w * W), cv.height / (h * H)), dw = w * W * s, dh = h * H * s;
+    g.drawImage(im, x * W, y * H, w * W, h * H, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+  } else g.drawImage(im, x * W, y * H, w * W, h * H, 0, 0, cv.width, cv.height);
+}
+$('#cells').addEventListener('click', (e) => {
+  // คลิกในช่อง = เลือกช่องนั้น — สลับแค่ class ห้ามวาด DOM ใหม่ ไม่งั้น <select> ที่กำลังเปิดจะถูกทำลายและปิดเอง (ลูกค้าทัก 16 ต.ค.)
+  const cell = e.target.closest('.cell');
+  if (cell) { state.focusCell = +cell.dataset.i; [...$('#cells').children].forEach((x) => x.classList.toggle('on', x === cell)); }
+  const b = e.target.closest('[data-crop]'); if (b) openCrop(+b.dataset.crop);
+});
+// ดับเบิลคลิกที่รูปในช่อง = เปิดจัดกรอบเลย
+$('#cells').addEventListener('dblclick', (e) => { const cv = e.target.closest('canvas'); const cell = e.target.closest('.cell'); if (cv && cell && state.cells[+cell.dataset.i].photo) openCrop(+cell.dataset.i); });
+$('#cells').addEventListener('change', (e) => {
+  const s = e.target.closest('[data-pick]'); if (!s) return;
+  const i = +s.dataset.pick;
+  if (s.value) { state.focusCell = i; assignPhoto(s.value, i); }
+  else { const clr = (c) => { c.photo = null; c.crop = null; }; if (state.sameAll) state.cells.forEach(clr); else clr(state.cells[i]); drawThumbs(); drawCells(); schedule(); }
+});
+
+/* ---------- จัดกรอบ ---------- */
+const CR = { idx: 0, im: null, crop: null, contain: false, W: 0, H: 0, R: 1, fx: 20, fy: 20, fw: 0, fh: 0, drag: null };
+const cv = $('#cropCv'), cg = cv.getContext('2d');
+async function openCrop(idx) {
+  const c = state.cells[idx]; if (!c.photo) return;
+  CR.idx = idx; CR.im = await loadImg(c.photo); CR.W = CR.im.naturalWidth; CR.H = CR.im.naturalHeight; CR.R = aspectOf(idx);
+  CR.crop = [...(c.crop || defaultCrop(photoOf(c.photo), CR.R))]; CR.contain = !!c.contain;
+  const maxW = Math.min(560, window.innerWidth - 60), maxH = Math.min(window.innerHeight * 0.62, 620);
+  CR.fw = Math.min(maxW - 40, (maxH - 40) * CR.R); CR.fh = CR.fw / CR.R;
+  cv.width = Math.round(CR.fw + 40); cv.height = Math.round(CR.fh + 40);
+  $('#cropTitle').textContent = `จัดกรอบ ช่อง ${idx + 1} · ${cellName(idx)}${state.sameAll && state.layout !== 'custom' ? ' (ใช้กับทุกช่อง)' : ''}`;
+  $('#containChk').checked = CR.contain; syncZoom(); drawCrop(); $('#cropModal').classList.remove('hide');
+}
+const maxWFn = () => Math.min(1, CR.R * CR.H / CR.W), minW = () => Math.min(0.15, maxWFn());
+function clampCrop() { const c = CR.crop; c[2] = Math.max(minW(), Math.min(maxWFn(), c[2])); c[3] = c[2] * CR.W / (CR.R * CR.H); c[0] = Math.max(0, Math.min(1 - c[2], c[0])); c[1] = Math.max(0, Math.min(1 - c[3], c[1])); }
+function syncZoom() { const lo = minW(), hi = maxWFn(); $('#zoom').value = Math.round((hi - CR.crop[2]) / (hi - lo || 1) * 100); }
+function drawCrop() {
+  clampCrop();
+  const [x, y, w, h] = CR.crop, s = CR.fw / (w * CR.W), ix = CR.fx - x * CR.W * s, iy = CR.fy - y * CR.H * s, iw = CR.W * s, ih = CR.H * s;
+  cg.fillStyle = '#0b1020'; cg.fillRect(0, 0, cv.width, cv.height);
+  cg.save(); cg.globalAlpha = .28; cg.drawImage(CR.im, ix, iy, iw, ih); cg.globalAlpha = 1;
+  cg.beginPath(); cg.rect(CR.fx, CR.fy, CR.fw, CR.fh); cg.clip();
+  if (CR.contain) {
+    cg.filter = 'blur(8px)'; cg.drawImage(CR.im, x * CR.W, y * CR.H, w * CR.W, h * CR.H, CR.fx - 8, CR.fy - 8, CR.fw + 16, CR.fh + 16); cg.filter = 'none';
+    const k = Math.min(CR.fw / (w * CR.W), CR.fh / (h * CR.H)), dw = w * CR.W * k, dh = h * CR.H * k;
+    cg.drawImage(CR.im, x * CR.W, y * CR.H, w * CR.W, h * CR.H, CR.fx + (CR.fw - dw) / 2, CR.fy + (CR.fh - dh) / 2, dw, dh);
+  } else cg.drawImage(CR.im, ix, iy, iw, ih);
+  cg.restore();
+  cg.strokeStyle = '#fff'; cg.lineWidth = 2; cg.strokeRect(CR.fx + 1, CR.fy + 1, CR.fw - 2, CR.fh - 2);
+  if (state.layout === 'tall') { cg.setLineDash([8, 6]); cg.strokeStyle = '#ff3b3b'; cg.beginPath(); cg.moveTo(CR.fx, CR.fy + CR.fh / 2); cg.lineTo(CR.fx + CR.fw, CR.fy + CR.fh / 2); cg.stroke(); cg.setLineDash([]); cg.fillStyle = '#ff3b3b'; cg.font = '12px sans-serif'; cg.fillText('รอยปะ', CR.fx + 6, CR.fy + CR.fh / 2 - 6); }
+}
+cv.addEventListener('pointerdown', (e) => { CR.drag = { x: e.clientX, y: e.clientY, c: [...CR.crop] }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => { if (!CR.drag) return; const s = CR.fw / (CR.crop[2] * CR.W), sc = cv.width / cv.getBoundingClientRect().width; CR.crop[0] = CR.drag.c[0] - (e.clientX - CR.drag.x) * sc / s / CR.W; CR.crop[1] = CR.drag.c[1] - (e.clientY - CR.drag.y) * sc / s / CR.H; drawCrop(); });
+cv.addEventListener('pointerup', () => { CR.drag = null; });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(e.deltaY > 0 ? 1.06 : 1 / 1.06); }, { passive: false });
+function zoomBy(f) { const c = CR.crop, cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2; c[2] *= f; clampCrop(); c[0] = cx - c[2] / 2; c[1] = cy - c[3] / 2; drawCrop(); syncZoom(); }
+$('#zoom').addEventListener('input', (e) => { const lo = minW(), hi = maxWFn(), c = CR.crop, cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2; c[2] = hi - (hi - lo) * (+e.target.value / 100); clampCrop(); c[0] = cx - c[2] / 2; c[1] = cy - c[3] / 2; drawCrop(); });
+$('#containChk').addEventListener('change', (e) => { CR.contain = e.target.checked; drawCrop(); });
+$('#cropReset').addEventListener('click', () => { CR.crop = defaultCrop({ w: CR.W, h: CR.H }, CR.R); CR.crop[1] = (1 - CR.crop[3]) / 2; syncZoom(); drawCrop(); });
+$('#cropCancel').addEventListener('click', () => $('#cropModal').classList.add('hide'));
+$('#cropOk').addEventListener('click', () => {
+  const crop = CR.crop.map((v) => +v.toFixed(5)), src = state.cells[CR.idx];
+  state.cells.forEach((c, i) => { if (i === CR.idx || (state.sameAll && c.photo === src.photo && Math.abs(aspectOf(i) - CR.R) < 1e-6)) { c.crop = [...crop]; c.contain = CR.contain; } });
+  $('#cropModal').classList.add('hide'); drawCells(); schedule();
+});
+
+/* ---------- ตัวหนังสือ / สี ---------- */
+$('#text').addEventListener('input', (e) => { state.text = e.target.value.trim(); schedule(); });
+$('#colorOpts').addEventListener('change', () => { const v = document.querySelector('input[name=color]:checked').value; state.colorKey = v === 'custom' ? $('#colorPick').value : v; schedule(); });
+$('#colorPick').addEventListener('input', () => { document.querySelector('input[name=color][value=custom]').checked = true; state.colorKey = $('#colorPick').value; schedule(); });
+
+/* ---------- ตัวอย่าง ---------- */
+const spec = () => ({ theme: state.theme, layout: state.layout, text: state.text, colorKey: state.colorKey, band: state.band, cells: state.cells });
+const ready = () => state.cells.length && state.cells.every((c) => c.photo);   // ไม่พิมพ์ตัวหนังสือก็ขึ้นตัวอย่าง (ลูกค้าสั่ง)
+let pvT, pvAbort, pvSeq = 0;
+function schedule() { clearTimeout(pvT); pvT = setTimeout(renderPreview, 350); }
+async function renderPreview() {
+  $('#pvErr').classList.add('hide');
+  if (!ready()) { $('#pvImg').removeAttribute('src'); $('#pvMsg').classList.remove('hide'); $('#pvMsg').textContent = state.photos.length ? 'เลือกรูปให้ครบทุกช่อง' : 'อัปโหลดรูปในข้อ 1 แล้วตัวอย่างจะขึ้นที่นี่'; return; }
+  $('#pvMsg').classList.add('hide'); $('#pvWait').classList.remove('hide');
+  if (pvAbort) pvAbort.abort(); pvAbort = new AbortController(); const seq = ++pvSeq;
+  try {
+    const r = await fetch('/demo/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(spec()), signal: pvAbort.signal });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'HTTP ' + r.status); }
+    const blob = await r.blob(); if (seq !== pvSeq) return;
+    const old = $('#pvImg').getAttribute('src'); $('#pvImg').src = URL.createObjectURL(blob); if (old && old.startsWith('blob:')) URL.revokeObjectURL(old);
+  } catch (e) { if (e.name !== 'AbortError') { $('#pvErr').textContent = e.message; $('#pvErr').classList.remove('hide'); } }
+  finally { if (seq === pvSeq) $('#pvWait').classList.add('hide'); }
+}
+$('#pvZoom').addEventListener('click', () => { if ($('#pvImg').getAttribute('src')) { $('#lbImg').src = $('#pvImg').src; $('#lb').classList.remove('hide'); } });
+$('#pvImg').addEventListener('click', () => $('#pvZoom').click());
+$('#lb').addEventListener('click', () => $('#lb').classList.add('hide'));
+
+/* ---------- เซฟ / แกลเลอรี ---------- */
+async function save(asNew) {
+  if (!ready()) { alert('เลือกรูปให้ครบทุกช่องก่อน'); return; }
+  const b = asNew ? $('#saveNewBtn') : $('#saveBtn'); b.disabled = true; const t = b.textContent; b.textContent = 'กำลังเซฟ…';
+  try {
+    const body = { ...spec(), label: $('#label').value.trim() };
+    if (state.editId && !asNew) body.id = state.editId;
+    const j = await api('/demo/api/save', { method: 'POST', body: JSON.stringify(body) });
+    toast((state.editId && !asNew) ? `บันทึกทับแผ่น #${j.id} แล้ว` : `เซฟแผ่น #${j.id} แล้ว — โหลด PDF ได้ทางขวา`);
+    stopEdit(); await loadSheets();
+  } catch (e) { alert('เซฟไม่สำเร็จ: ' + e.message); }
+  b.disabled = false; b.textContent = t;
+}
+$('#saveBtn').addEventListener('click', () => save(false));
+$('#saveNewBtn').addEventListener('click', () => save(true));
+function stopEdit() { state.editId = null; $('#editing').classList.add('hide'); $('#saveNewBtn').classList.add('hide'); $('#saveBtn').textContent = 'เซฟแผ่นนี้'; }
+$('#editCancel').addEventListener('click', stopEdit);
+async function loadSheets() { state.sheets = (await api('/demo/api/list')).sheets; drawSheets(); }
+function drawSheets() {
+  $('#nSheets').textContent = state.sheets.length;
+  $('#glist').innerHTML = state.sheets.length ? state.sheets.map((s) => { const th = state.themes.find((t) => t.id === s.spec.theme); return `<div class="g" data-id="${s.id}">
+      <input type="checkbox" class="sel" data-sel="${s.id}">
+      <img src="/demo/api/sheet/${s.id}?t=1&v=${encodeURIComponent(s.updated_at)}" alt="" data-zoom="/demo/api/sheet/${s.id}?v=${encodeURIComponent(s.updated_at)}">
+      <div class="t"><b>${esc(s.label)}</b><span class="sub">#${s.id} · ${esc(s.text)} · ${esc(th ? th.name : s.spec.theme)} · ${new Date(s.updated_at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+        <div class="acts"><a class="btn sm blue" href="/demo/api/pdf?ids=${s.id}">PDF</a><button class="btn sm" data-edit="${s.id}">แก้ไข</button><button class="btn sm ghost" data-rm="${s.id}">ลบ</button></div></div></div>`; }).join('') : '<div class="sub">ยังไม่มีแผ่นที่เซฟ</div>';
+  updateSel();
+}
+function updateSel() { const n = document.querySelectorAll('.sel:checked').length; $('#pdfSel').disabled = !n; $('#pdfSel').textContent = n ? `โหลด PDF ที่เลือก (${n})` : 'โหลด PDF ที่เลือก'; }
+$('#glist').addEventListener('change', (e) => { if (e.target.classList.contains('sel')) updateSel(); });
+$('#selAll').addEventListener('change', (e) => { document.querySelectorAll('.sel').forEach((c) => { c.checked = e.target.checked; }); updateSel(); });
+$('#pdfSel').addEventListener('click', () => { const ids = [...document.querySelectorAll('.sel:checked')].map((c) => c.dataset.sel); if (ids.length) location.href = '/demo/api/pdf?ids=' + ids.join(','); });
+$('#glist').addEventListener('click', async (e) => {
+  const z = e.target.closest('[data-zoom]'); if (z) { $('#lbImg').src = z.dataset.zoom; $('#lb').classList.remove('hide'); return; }
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { if (!confirm('ลบแผ่น #' + rm.dataset.rm + '?')) return; await api('/demo/api/delete', { method: 'POST', body: JSON.stringify({ id: rm.dataset.rm }) }); if (state.editId === +rm.dataset.rm) stopEdit(); await loadSheets(); return; }
+  const ed = e.target.closest('[data-edit]');
+  if (ed) {
+    const s = state.sheets.find((x) => x.id === +ed.dataset.edit); if (!s) return;
+    if (s.spec.cells.some((c) => !photoOf(c.photo))) { alert('รูปของแผ่นนี้ถูกลบออกจากคลังแล้ว แก้ไขไม่ได้ — ทำแผ่นใหม่แทนครับ'); return; }
+    if (!state.themes.some((t) => t.id === s.spec.theme)) { alert('ธีมของแผ่นนี้ถูกลบไปแล้ว'); return; }
+    applySpec(s.spec); state.editId = s.id; $('#label').value = s.label;
+    $('#editing').classList.remove('hide'); $('#editLabel').textContent = `#${s.id} ${s.label}`; $('#saveNewBtn').classList.remove('hide'); $('#saveBtn').textContent = 'บันทึกทับแผ่นนี้';
+    window.scrollTo({ top: 0, behavior: 'smooth' }); toast('โหลดค่าของแผ่น #' + s.id + ' มาแก้แล้ว');
+  }
+});
+function applySpec(sp) {
+  state.theme = sp.theme; state.layout = sp.layout;
+  state.cells = sp.cells.map((c) => ({ photo: c.photo, crop: [...c.crop], contain: !!c.contain }));
+  state.sameAll = state.cells.every((c) => c.photo === state.cells[0].photo); $('#sameAll').checked = state.sameAll;
+  state.text = sp.text; $('#text').value = sp.text;
+  state.band = sp.band || 'none'; drawBands();
+  state.colorKey = sp.colorKey;
+  const std = ['10K', '5K', '2.5K'].includes(sp.colorKey);
+  document.querySelector(`input[name=color][value="${std ? sp.colorKey : 'custom'}"]`).checked = true; if (!std) $('#colorPick').value = sp.colorKey;
+  drawThemes(); drawLayout(); drawThumbs(); drawCells(); schedule();
+}
+
+async function loadThemes() { state.themes = (await api('/demo/api/themes')).themes; if (!state.themes.some((t) => t.id === state.theme)) state.theme = (state.themes[0] || {}).id; state.bands = (await api('/demo/api/bands')).bands; }
+/* ---------- start ---------- */
+async function start() {
+  $('#app').classList.remove('hide');
+  try {
+    state.photos = (await api('/demo/api/photos')).photos;
+    await loadThemes(); await loadSheets();
+    const ls = layoutsOf(curTheme()); if (!ls.includes(state.layout)) state.layout = ls[0];
+    state.band = curTheme().band || 'none';
+    drawThemes(); drawBands(); drawLayout(); initCells(); drawThumbs(); drawCells(); schedule();
+  } catch (e) { alert(e.message); }
+}
+start();
+</script>
+</body>
+</html>

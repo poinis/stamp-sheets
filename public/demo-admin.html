@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stamp Sheets · จัดการธีม</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1020;--panel:#141a2e;--panel2:#1c2440;--line:#27304d;--text:#e8ecf1;--muted:#93a4cc;--red:#ec212a;--blue:#3b82f6;--amber:#f59e0b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font:400 14px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif}
+  .hide{display:none!important}
+  a{color:var(--blue)}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 14px;font-size:14px}
+  .btn:hover{border-color:#3d4a73}.btn:disabled{opacity:.5}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.sm{padding:5px 10px;font-size:13px;border-radius:7px}
+  .btn.ghost{background:none;color:var(--muted)}
+  input[type=text],input[type=number],textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 10px;font:inherit;font-size:14px;outline:0;width:100%}
+  input:focus,textarea:focus{border-color:var(--blue)}
+  .sub{color:var(--muted);font-size:12.5px}
+  header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:18px}.brand span{color:var(--red)}
+  .grow{flex:1}
+  main{max-width:1100px;margin:0 auto;padding:16px 18px 60px}
+  .help{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--muted)}
+  .help b{color:var(--text)}
+  .trow{display:grid;grid-template-columns:110px 1fr;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .trow img{width:110px;aspect-ratio:1748/2481;object-fit:cover;border-radius:6px;background:#555}
+  .trow .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+  .trow .f label{font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
+  .trow textarea{font:12px/1.4 ui-monospace,monospace;min-height:56px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+  label.rad{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .trow.off{opacity:.55}
+  .login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .login form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;width:100%;max-width:360px}
+  .login h1{font-size:20px;margin-bottom:4px}.login h1 span{color:var(--red)}
+  .login p{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .login input{margin-bottom:10px}.login .btn{width:100%}
+  .err{color:#fca5a5;font-size:13px;margin-top:8px;min-height:18px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;z-index:70;font-size:14px}
+  code{background:var(--panel2);border-radius:5px;padding:0 5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="login hide" id="login">
+  <form id="loginForm">
+    <h1>Stamp <span>Sheets</span> · จัดการธีม</h1>
+    <p>เฉพาะแอดมิน — ใช้รหัสแอดมินงานหลัก</p>
+    <input type="password" id="pw" placeholder="รหัสผ่านแอดมิน" autocomplete="current-password" required autofocus>
+    <button class="btn primary" type="submit">เข้าสู่ระบบ</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app" class="hide">
+<header><div class="bar">
+  <div class="brand">Stamp<span>Sheets</span> <span class="sub">· จัดการธีม / กระดาษ</span></div>
+  <div class="grow"></div>
+  <a class="btn sm" href="/demo">← หน้าทำแผ่น (demo)</a>
+  <button class="btn sm blue" id="themeUpBtn">+ อัปโหลดธีมใหม่</button>
+  <input type="file" id="themeFile" accept="image/png" class="hide">
+  <button class="btn ghost" id="logout">ออกจากระบบ</button>
+</div></header>
+<main>
+  <div class="help">
+    <b>ไฟล์ธีม</b> = PNG 1748×2481 (A5 300 ppi) พื้นโปร่งใสตรงช่องรูป วางทับรูปทั้งแผ่น · <b>แถบทอง</b> = วางบล็อกทอง + รอยปะทับ (ธีมโปรโมท ใช้ส่งดู ไม่ใช่พิมพ์ลงกระดาษแสตมป์) ·
+    <b>ลบคำว่า EMS</b> = ธีมที่ทำจากเทมเพลตงานจริงมีคำว่า EMS พิมพ์อยู่ ต้องลบก่อนวางตัวหนังสือ ·
+    <b>ช่องรูป</b> ว่าง = 4 ดวง / 2 ดวงสูงตามกระดาษ EMS · หรือใส่ JSON เป็นพิกเซลบนแผ่น <code>[{"x":307,"y":1636,"w":470,"h":672},…]</code> สำหรับกระดาษแบบอื่น ·
+    <b>ตัวหนังสือ</b> x เริ่ม / ขอบขวา / บน (y) เป็นพิกเซลบนแผ่น (ค่าเริ่มต้นตำแหน่งเดียวกับเลขรัน EMS) · ธีมที่มากับระบบลบไม่ได้ ปิดการใช้งานแทน · หน้า /demo เห็นเฉพาะธีมที่เปิดใช้
+  </div>
+  <div id="list"></div>
+  <h2 style="font-size:16px;margin:26px 0 10px;display:flex;align-items:center;gap:10px">แถบข้างดวง (ลายแถบทอง) <span class="grow"></span>
+    <button class="btn sm blue" id="bandUpBtn">+ อัปโหลดลายแถบ</button><input type="file" id="bandFile" accept="image/*" class="hide"></h2>
+  <div class="help">รูปแถบจะถูกย่อ/ยืดให้พอดีช่อง <b>177×354 px</b> (กว้าง:สูง = 1:2) ขวาของรูปแต่ละดวง · ใช้ได้กับกระดาษ 4 ดวง/2 ดวงสูง · กระดาษจริงพิมพ์ทองมาแล้ว แถบในเดโมมีไว้ดูภาพรวม · ตั้ง "แถบเริ่มต้น" ของแต่ละธีมได้ที่แถวธีมด้านบน</div>
+  <div id="bandList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px"></div>
+</main>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let themes = [], bands = [], refileId = null, toastT;
+function toast(m) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = m; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+async function api(path, opt) {
+  const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opt));
+  if (r.status === 401) { showLogin(); throw new Error('unauthorized'); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j;
+}
+function showLogin() { $('#login').classList.remove('hide'); $('#app').classList.add('hide'); }
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  const r = await fetch('/admin/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value, event: 'EMS' }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { $('#loginErr').textContent = j.error || 'รหัสผ่านไม่ถูกต้อง'; return; }
+  $('#pw').value = ''; start();
+});
+$('#logout').addEventListener('click', async () => { await fetch('/admin/api/logout', { method: 'POST' }); showLogin(); });
+
+async function load() { themes = (await api('/demo/api/themes?all=1')).themes; bands = (await api('/demo/api/bands?all=1')).bands; draw(); drawBands(); }
+function drawBands() {
+  $('#bandList').innerHTML = bands.map((b) => `<div class="trow ${b.enabled ? '' : 'off'}" data-band="${b.id}" style="grid-template-columns:60px 1fr">
+    <img src="/demo/api/band/thumb/${b.id}?v=${encodeURIComponent(b.at)}" alt="" style="width:60px;aspect-ratio:1/2">
+    <div><input type="text" data-f="name" value="${esc(b.name)}">
+      <div class="opts"><label class="rad"><input type="checkbox" data-f="enabled" ${b.enabled ? 'checked' : ''}> เปิดใช้</label>
+        <label class="rad"><span class="sub">ลำดับ</span> <input type="number" data-f="sort" value="${b.sort}" style="width:70px;padding:4px 6px"></label></div>
+      <div class="acts"><button class="btn sm primary" data-bsave>บันทึก</button>${b.builtin ? '<span class="sub">มากับระบบ</span>' : '<button class="btn sm ghost" data-bdel>ลบ</button>'}<span class="sub" data-msg></span></div>
+    </div></div>`).join('') || '<div class="sub">ยังไม่มีลายแถบ</div>';
+}
+$('#bandList').addEventListener('click', async (e) => {
+  const row = e.target.closest('[data-band]'); if (!row) return;
+  const id = row.dataset.band, msg = row.querySelector('[data-msg]'), v = (f) => row.querySelector(`[data-f="${f}"]`);
+  if (e.target.closest('[data-bsave]')) {
+    msg.textContent = 'กำลังบันทึก…';
+    try { const j = await api('/demo/api/band/update', { method: 'POST', body: JSON.stringify({ id, name: v('name').value, enabled: v('enabled').checked, sort: v('sort').value }) }); Object.assign(bands.find((b) => b.id === id), j.band); row.classList.toggle('off', !j.band.enabled); msg.textContent = '✓ บันทึกแล้ว'; }
+    catch (err) { msg.textContent = 'ผิดพลาด: ' + err.message; }
+  }
+  if (e.target.closest('[data-bdel]')) { if (!confirm('ลบลายแถบนี้?')) return; try { await api('/demo/api/band/delete', { method: 'POST', body: JSON.stringify({ id }) }); await load(); } catch (err) { alert(err.message); } }
+});
+$('#bandUpBtn').addEventListener('click', () => $('#bandFile').click());
+$('#bandFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const name = prompt('ตั้งชื่อลายแถบ', f.name.replace(/\.[a-z]+$/i, '')); if (name === null) return;
+  toast('กำลังอัปโหลดแถบ…');
+  try { const r = await fetch('/demo/api/band/upload?name=' + encodeURIComponent(name || 'แถบของฉัน'), { method: 'POST', body: f }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); await load(); toast('✓ เพิ่มลายแถบแล้ว'); }
+  catch (err) { alert('อัปโหลดไม่สำเร็จ: ' + err.message); }
+});
+function draw() {
+  $('#list').innerHTML = themes.map((t) => `<div class="trow ${t.enabled ? '' : 'off'}" data-id="${t.id}">
+    <div><img src="/demo/api/theme/thumb/${t.id}?v=${encodeURIComponent(t.updated_at)}" alt=""><div class="sub" style="margin-top:4px">${t.builtin ? 'มากับระบบ' : 'อัปโหลดเอง'} · ${t.cells ? t.cells.length + ' ช่อง' : '4 ดวง / 2 สูง'}</div></div>
+    <div>
+      <div class="f">
+        <div><label>ชื่อ</label><input type="text" data-f="name" value="${esc(t.name)}"></div>
+        <div><label>คำอธิบาย (ขึ้นใต้ชื่อในหน้า demo)</label><input type="text" data-f="descr" value="${esc(t.descr)}"></div>
+        <div><label>ลำดับ</label><input type="number" data-f="sort" value="${t.sort}"></div>
+        <div><label>ตัวหนังสือ x เริ่ม</label><input type="number" data-f="text_x" value="${t.text.x}"></div>
+        <div><label>ขอบขวา</label><input type="number" data-f="text_right" value="${t.text.right}"></div>
+        <div><label>บน (y)</label><input type="number" data-f="text_top" value="${t.text.top}"></div>
+        <div><label>แถบเริ่มต้น</label><select data-f="band" style="padding:6px 8px;font-size:13px"><option value="none">ไม่มี (ขาว)</option>${bands.map((b) => `<option value="${b.id}" ${t.band === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="opts">
+        <label class="rad"><input type="checkbox" data-f="enabled" ${t.enabled ? 'checked' : ''}> เปิดใช้</label>
+        <label class="rad"><input type="checkbox" data-f="gold" ${t.gold ? 'checked' : ''}> แถบทอง (โปรโมท)</label>
+        <label class="rad"><input type="checkbox" data-f="erase_ems" ${t.erase_ems ? 'checked' : ''}> ลบคำว่า EMS ในเทมเพลต</label>
+      </div>
+      <div style="margin-top:8px"><label class="sub">ช่องรูป (JSON · ว่าง = 4 ดวง / 2 ดวงสูงปกติ)</label>
+        <textarea data-f="cells" placeholder='[{"x":307,"y":1636,"w":470,"h":672},{"x":935,"y":1796,"w":246,"h":512}]'>${t.cells ? esc(JSON.stringify(t.cells)) : ''}</textarea></div>
+      <div class="acts">
+        <button class="btn sm primary" data-save>บันทึก</button>
+        <button class="btn sm" data-refile>เปลี่ยนไฟล์ธีม (PNG)</button>
+        <button class="btn sm" data-detect title="หาช่องรูปจากส่วนโปร่งใสของไฟล์ธีมอัตโนมัติ">ตรวจจับช่องจากไฟล์</button>
+        <a class="btn sm ghost" href="/demo/api/theme/file/${t.id}" target="_blank">ดูไฟล์</a>
+        ${t.builtin ? '' : '<button class="btn sm ghost" data-tdel>ลบธีม</button>'}
+        <span class="sub" data-msg></span>
+      </div>
+    </div></div>`).join('');
+}
+$('#list').addEventListener('click', async (e) => {
+  const row = e.target.closest('.trow'); if (!row) return;
+  const id = row.dataset.id, msg = row.querySelector('[data-msg]'), v = (f) => row.querySelector(`[data-f="${f}"]`);
+  if (e.target.closest('[data-save]')) {
+    const body = { id, name: v('name').value, descr: v('descr').value, sort: v('sort').value, text_x: v('text_x').value, text_right: v('text_right').value, text_top: v('text_top').value,
+      enabled: v('enabled').checked, gold: v('gold').checked, erase_ems: v('erase_ems').checked, band: v('band').value };
+    const txt = v('cells').value.trim();
+    try { body.cells = txt ? JSON.parse(txt) : null; } catch { msg.textContent = 'JSON ช่องรูปไม่ถูกต้อง'; return; }
+    const had = (themes.find((t) => t.id === id) || {}).cells;
+    if (!txt && had && !confirm('ช่องรูปว่าง — ระบบจะหาช่องจากส่วนโปร่งใสของไฟล์ธีมให้ใหม่ (ถ้าไม่เจอจะกลับเป็น 4 ดวงมาตรฐาน) ดำเนินการต่อ?')) { msg.textContent = 'ยกเลิก'; return; }
+    msg.textContent = 'กำลังบันทึก…';
+    try { const j = await api('/demo/api/theme/update', { method: 'POST', body: JSON.stringify(body) }); Object.assign(themes.find((t) => t.id === id), j.theme); draw(); toast('✓ บันทึกแล้ว' + (j.theme.cells ? ` · ช่องรูป ${j.theme.cells.length} ช่อง` : '')); }
+    catch (err) { msg.textContent = 'ผิดพลาด: ' + err.message; }
+  }
+  if (e.target.closest('[data-refile]')) { refileId = id; $('#themeFile').click(); }
+  if (e.target.closest('[data-detect]')) {
+    msg.textContent = 'กำลังตรวจจับ…';
+    try { const j = await api('/demo/api/theme/detect', { method: 'POST', body: JSON.stringify({ id }) }); if (j.theme) Object.assign(themes.find((t) => t.id === id), j.theme); draw(); toast(j.cells ? `เจอ ${j.cells.length} ช่อง` : (j.note || 'ช่องตรงกับ 4 ดวงมาตรฐาน')); }
+    catch (err) { msg.textContent = 'ผิดพลาด: ' + err.message; }
+  }
+  if (e.target.closest('[data-tdel]')) {
+    if (!confirm('ลบธีมนี้? แผ่นที่เซฟด้วยธีมนี้ยังอยู่ แต่จะแก้ไขไม่ได้')) return;
+    try { await api('/demo/api/theme/delete', { method: 'POST', body: JSON.stringify({ id }) }); await load(); } catch (err) { alert(err.message); }
+  }
+});
+$('#themeUpBtn').addEventListener('click', () => { refileId = null; $('#themeFile').click(); });
+$('#themeFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let url = '/demo/api/theme/upload?';
+  if (refileId) url += 'id=' + encodeURIComponent(refileId);
+  else { const name = prompt('ตั้งชื่อธีม', f.name.replace(/\.png$/i, '')); if (name === null) return; url += 'name=' + encodeURIComponent(name || 'ธีมของฉัน'); }
+  toast('กำลังอัปโหลดธีม…');
+  try { const r = await fetch(url, { method: 'POST', body: f }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); await load(); toast('✓ อัปโหลดธีมแล้ว'); }
+  catch (err) { alert('อัปโหลดธีมไม่สำเร็จ: ' + err.message); }
+});
+async function start() { $('#login').classList.add('hide'); $('#app').classList.remove('hide'); try { await load(); } catch (e) { if (e.message !== 'unauthorized') alert(e.message); } }
+fetch('/demo/api/admin/me').then((r) => { if (r.ok) start(); else showLogin(); });
+</script>
+</body>
+</html>
